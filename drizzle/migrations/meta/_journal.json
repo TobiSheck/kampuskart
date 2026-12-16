@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797451606738,
+      "tag": "0000_kampus_kart_core",
+      "breakpoints": true
+    }
+  ]
+}
