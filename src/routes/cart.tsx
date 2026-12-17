@@ -23,9 +23,15 @@ export const Route = createFileRoute("/cart")({
   head: () => ({
     meta: [
       { title: "Your cart – KAMPUS KART" },
-      { name: "description", content: "Review your cart, choose campus pickup or delivery and place your order." },
+      {
+        name: "description",
+        content: "Review your cart, choose campus pickup or delivery and place your order.",
+      },
       { property: "og:title", content: "Your cart – KAMPUS KART" },
-      { property: "og:description", content: "Choose campus pickup or on-campus delivery and place your order." },
+      {
+        property: "og:description",
+        content: "Choose campus pickup or on-campus delivery and place your order.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
@@ -91,7 +97,7 @@ function Cart() {
     <Page>
       <PageTitle
         title="Your cart"
-        intro={university ? `Ordering at ${campusLabel(university)}` : undefined}
+        {...(university ? { intro: `Ordering at ${campusLabel(university)}` } : {})}
       />
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
         <ul className="grid content-start gap-3">
@@ -100,7 +106,12 @@ function Cart() {
               key={item.productId}
               className="grid grid-cols-[5rem_minmax(0,1fr)] gap-3 rounded-xl border bg-card p-3 sm:grid-cols-[5rem_minmax(0,1fr)_auto] sm:items-center"
             >
-              <ProductImage src={item.imageUrl} alt="" category={item.category} className="rounded-md" />
+              <ProductImage
+                src={item.imageUrl}
+                alt=""
+                category={item.category}
+                className="rounded-md"
+              />
               <div className="min-w-0">
                 <Link
                   to="/product/$id"
@@ -167,7 +178,11 @@ function Cart() {
               }}
             >
               <h2 className="text-lg font-semibold">How do you want it?</h2>
-              <div role="radiogroup" aria-label="Pickup or delivery" className="grid grid-cols-2 gap-2">
+              <div
+                role="radiogroup"
+                aria-label="Pickup or delivery"
+                className="grid grid-cols-2 gap-2"
+              >
                 {(["pickup", "delivery"] as const).map((f) => (
                   <button
                     key={f}
@@ -182,7 +197,9 @@ function Cart() {
                   >
                     {f === "pickup" ? "Campus pickup" : "Deliver to me"}
                     <span className="block text-xs font-normal text-muted-foreground">
-                      {f === "pickup" ? "Free" : `On campus · ${naira(me?.payment.deliveryFee ?? 0)}`}
+                      {f === "pickup"
+                        ? "Free"
+                        : `On campus · ${naira(me?.payment.deliveryFee ?? 0)}`}
                     </span>
                   </button>
                 ))}
@@ -224,7 +241,13 @@ function Cart() {
                 </Field>
               )}
               <Field label="Your name">
-                <Input required minLength={2} maxLength={80} value={name} onChange={(e) => setNameInput(e.target.value)} />
+                <Input
+                  required
+                  minLength={2}
+                  maxLength={80}
+                  value={name}
+                  onChange={(e) => setNameInput(e.target.value)}
+                />
               </Field>
               <Field label="Phone number">
                 <Input
@@ -260,7 +283,10 @@ function Cart() {
               </dl>
 
               {me && !me.payment.ready ? (
-                <p role="status" className="rounded-md bg-accent px-3 py-2 text-sm text-accent-foreground">
+                <p
+                  role="status"
+                  className="rounded-md bg-accent px-3 py-2 text-sm text-accent-foreground"
+                >
                   Checkout isn't open yet: our bank details for transfers are still being set up.
                   Your cart is saved on this device.
                 </p>

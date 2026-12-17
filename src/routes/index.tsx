@@ -60,7 +60,10 @@ function Index() {
     queryClient.setQueryData(catalogQuery(null).queryKey, previews);
   }
   const { campus } = useCampus();
-  const catalog = useQuery({ ...catalogQuery(campus?.id ?? null), placeholderData: keepPreviousData });
+  const catalog = useQuery({
+    ...catalogQuery(campus?.id ?? null),
+    placeholderData: keepPreviousData,
+  });
   const data = catalog.data ?? previews;
   const words = (q ?? "").toLowerCase().split(/\s+/).filter(Boolean);
   const products = data.products.filter((p) => {
@@ -103,7 +106,9 @@ function Index() {
               {campus ? (
                 <span>Shopping at {campusLabel(campus)}</span>
               ) : (
-                <span>Type your university in the bar above to see what's live on your campus.</span>
+                <span>
+                  Type your university in the bar above to see what's live on your campus.
+                </span>
               )}
             </p>
           </div>
@@ -125,7 +130,15 @@ function Index() {
               <li key={c.id} className="shrink-0">
                 <Link
                   to="/"
-                  search={category === c.id ? (q ? { q } : {}) : q ? { q, category: c.id } : { category: c.id }}
+                  search={
+                    category === c.id
+                      ? q
+                        ? { q }
+                        : {}
+                      : q
+                        ? { q, category: c.id }
+                        : { category: c.id }
+                  }
                   hash="products"
                   className={cn(
                     "grid w-24 justify-items-center gap-1 rounded-xl border bg-card px-2 py-3 text-center text-xs font-semibold md:w-auto",
@@ -178,8 +191,8 @@ function Index() {
           {!campus && (
             <div className="mt-4 grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] sm:items-center">
               <p className="text-sm text-muted-foreground">
-                <span className="font-semibold text-foreground">Choose your campus</span> to see live
-                products you can order. Until then you're looking at previews.
+                <span className="font-semibold text-foreground">Choose your campus</span> to see
+                live products you can order. Until then you're looking at previews.
               </p>
               <CampusPicker variant="field" />
             </div>

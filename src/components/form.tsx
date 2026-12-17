@@ -28,7 +28,13 @@ export function Field({
   );
 }
 
-export function StatusPill({ tone, children }: { tone: "good" | "wait" | "bad" | "plain"; children: ReactNode }) {
+export function StatusPill({
+  tone,
+  children,
+}: {
+  tone: "good" | "wait" | "bad" | "plain";
+  children: ReactNode;
+}) {
   return (
     <span
       className={cn(

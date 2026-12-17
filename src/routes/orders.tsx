@@ -5,7 +5,14 @@ import { Check, Star } from "lucide-react";
 import { useState } from "react";
 
 import { Field, StatusPill, when } from "@/components/form";
-import { Empty, LoadFailed, LoadingBlock, Page, PageTitle, SignInPrompt } from "@/components/route-states";
+import {
+  Empty,
+  LoadFailed,
+  LoadingBlock,
+  Page,
+  PageTitle,
+  SignInPrompt,
+} from "@/components/route-states";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -25,9 +32,16 @@ export const Route = createFileRoute("/orders")({
   head: () => ({
     meta: [
       { title: "My orders – KAMPUS KART" },
-      { name: "description", content: "Follow your KAMPUS KART orders from transfer to pickup or delivery, and review what you bought." },
+      {
+        name: "description",
+        content:
+          "Follow your KAMPUS KART orders from transfer to pickup or delivery, and review what you bought.",
+      },
       { property: "og:title", content: "My orders – KAMPUS KART" },
-      { property: "og:description", content: "Follow your orders from transfer to pickup or delivery." },
+      {
+        property: "og:description",
+        content: "Follow your orders from transfer to pickup or delivery.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
@@ -45,7 +59,11 @@ function Steps({ order }: { order: Order }) {
   return (
     <ol className="flex gap-1" aria-label="Order progress">
       {steps.map((s, i) => (
-        <li key={s.status} className="min-w-0 flex-1" aria-current={i === current ? "step" : undefined}>
+        <li
+          key={s.status}
+          className="min-w-0 flex-1"
+          aria-current={i === current ? "step" : undefined}
+        >
           <div className={cn("h-1.5 rounded-full", i <= current ? "bg-success" : "bg-secondary")} />
           <p
             className={cn(
@@ -95,7 +113,12 @@ function ReviewForm({ item }: { item: Order["items"][number] }) {
             aria-label={`${n} star${n > 1 ? "s" : ""}`}
             onClick={() => setRating(n)}
           >
-            <Star className={cn("size-6", n <= rating ? "fill-primary text-primary" : "text-muted-foreground")} />
+            <Star
+              className={cn(
+                "size-6",
+                n <= rating ? "fill-primary text-primary" : "text-muted-foreground",
+              )}
+            />
           </button>
         ))}
       </div>
@@ -160,11 +183,18 @@ function OrderCard({ order }: { order: Order }) {
 
       <ul className="grid gap-2 text-sm">
         {order.items.map((item) => (
-          <li key={item.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2">
+          <li
+            key={item.id}
+            className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2"
+          >
             <span className="min-w-0">
               <span className="font-medium">{item.quantity} × </span>
               {item.productId ? (
-                <Link to="/product/$id" params={{ id: item.productId }} className="hover:text-primary">
+                <Link
+                  to="/product/$id"
+                  params={{ id: item.productId }}
+                  className="hover:text-primary"
+                >
                   {item.name}
                 </Link>
               ) : (
@@ -254,7 +284,10 @@ function OrderCard({ order }: { order: Order }) {
           </Button>
         )}
         {(order.status === "ready" || order.status === "out_for_delivery") && (
-          <Button disabled={received.isPending} onClick={() => received.mutate({ orderId: order.id })}>
+          <Button
+            disabled={received.isPending}
+            onClick={() => received.mutate({ orderId: order.id })}
+          >
             <Check /> I've received it
           </Button>
         )}

@@ -9,7 +9,15 @@ export function Page({ children, className }: { children: ReactNode; className?:
   return <div className={cn("mx-auto w-full max-w-6xl px-4 py-8", className)}>{children}</div>;
 }
 
-export function PageTitle({ eyebrow, title, intro }: { eyebrow?: string; title: string; intro?: string }) {
+export function PageTitle({
+  eyebrow,
+  title,
+  intro,
+}: {
+  eyebrow?: string;
+  title: string;
+  intro?: string;
+}) {
   return (
     <header className="mb-6">
       {eyebrow && <p className="eyebrow">{eyebrow}</p>}
@@ -23,7 +31,9 @@ export function Empty({ title, children }: { title: string; children?: ReactNode
   return (
     <div className="rounded-xl border border-dashed bg-card px-6 py-10 text-center">
       <p className="font-display text-lg font-semibold">{title}</p>
-      {children && <div className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">{children}</div>}
+      {children && (
+        <div className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">{children}</div>
+      )}
     </div>
   );
 }

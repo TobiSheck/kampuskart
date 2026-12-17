@@ -17,7 +17,9 @@ export function useAddToCart() {
   const cart = useCart();
   return (p: Product) => {
     if (p.isPreview || !p.universityId) {
-      toast("This is a preview item. Only live products from approved campus shops can be ordered.");
+      toast(
+        "This is a preview item. Only live products from approved campus shops can be ordered.",
+      );
       return;
     }
     if (p.stock < 1) {
@@ -111,7 +113,9 @@ export function ProductCard({ product }: { product: Product }) {
       <span
         className={cn(
           "absolute left-2 top-2 rounded-full px-2 py-0.5 text-[0.65rem] font-bold uppercase tracking-wide",
-          product.isPreview ? "bg-ink/80 text-ink-foreground" : "bg-success text-primary-foreground",
+          product.isPreview
+            ? "bg-ink/80 text-ink-foreground"
+            : "bg-success text-primary-foreground",
         )}
       >
         {product.isPreview ? "Preview" : "Live product"}
@@ -129,7 +133,10 @@ export function ProductCard({ product }: { product: Product }) {
         <p className="flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
           <span className="truncate">{product.vendor}</span>
           {product.studentSeller && (
-            <BadgeCheck className="size-3.5 shrink-0 text-success" aria-label="Verified student seller" />
+            <BadgeCheck
+              className="size-3.5 shrink-0 text-success"
+              aria-label="Verified student seller"
+            />
           )}
         </p>
         <Link

@@ -45,7 +45,10 @@ export function Logo() {
 function SearchBox({ className }: { className?: string }) {
   const navigate = useNavigate();
   const current = useRouterState({
-    select: (s) => (s.location.pathname === "/" ? String((s.location.search as Record<string, unknown>)["q"] ?? "") : ""),
+    select: (s) =>
+      s.location.pathname === "/"
+        ? String((s.location.search as Record<string, unknown>)["q"] ?? "")
+        : "",
   });
   const [value, setValue] = useState(current);
   const submit = (e: FormEvent) => {
@@ -148,10 +151,7 @@ export function SiteHeader() {
           >
             <Link
               to="/"
-              className={cn(
-                "rounded-full px-3 py-1.5",
-                !selling && "bg-ink text-ink-foreground",
-              )}
+              className={cn("rounded-full px-3 py-1.5", !selling && "bg-ink text-ink-foreground")}
             >
               Buy
             </Link>

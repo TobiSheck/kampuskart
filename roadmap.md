@@ -6,8 +6,7 @@ coding assistant (ChatGPT via GitHub). Keep it short and current: move items to 
 
 ## State of the base (17 Dec 2026)
 
-Typecheck, lint, tests (`bun run test`) and `bun run build` all pass. No screen is built yet:
-`/` still shows the blank starter page, and nothing has been tried in a running browser.
+The shop-facing screens are partly built (see below). Nothing has been tried in a running browser.
 
 ## Done
 
@@ -45,26 +44,28 @@ Typecheck, lint, tests (`bun run test`) and `bun run build` all pass. No screen 
 - 10% off frozen foods for verified students, 1–31 January 2027.
 - The operator area is role-gated and never linked from the site.
 
+## Built on 17 Dec 2026 (typecheck, lint, tests and build pass; NOT yet tried in a running browser)
+
+- App shell (`src/routes/__root.tsx`): session loading, auth providers, toaster, title, icons, fonts,
+  manifest link. Auth error URL is `/sign-in`.
+- Site chrome (`src/components/site-chrome.tsx`): header, footer (no operator link), mobile bottom
+  bar, install button. Hidden on `/operator`.
+- Storefront `/`, product page `/product/$id`, cart and checkout `/cart`, orders `/orders`, `/sign-in`.
+- Helpers: `src/hooks/use-action.ts`, `src/hooks/use-install.ts`, `src/components/route-states.tsx`,
+  `src/components/form.tsx`, `src/components/product-card.tsx`, `src/lib/session.functions.ts`.
+- `public/manifest.webmanifest` (no service worker).
+
 ## To do, in this order
 
-1. **App shell** – `src/routes/__root.tsx`: load the session, wrap with the auth session and
-   auth dialog providers, add the sonner `<Toaster />`, real title/description, `favicon.png`,
-   font links. Set the auth error URL to `/sign-in`.
-2. **Site chrome** – header (logo, campus picker, search, buy/sell switch, cart, account), footer
-   (no operator link), mobile bottom bar.
-3. **Storefront** `/` (replace the placeholder in `src/routes/index.tsx`) and `/product/$id`.
-4. **Cart and checkout** `/cart` – pickup or delivery, place order, show transfer details, submit
-   transfer reference.
-5. **Orders** `/orders` – status, cancel, confirm received, leave a review.
-6. **Account** `/account` – profile, student verification, saved products; `/sign-in`.
-7. **Seller area** `/seller` – apply, products with image upload, orders.
-8. **Operator** `/operator` – universities and demand, pickup points, student and shop reviews,
-   transfer verification, payouts, settings, shop-for-me requests.
-9. **Shop for me** `/shop-for-me` and **Help** `/help`.
-10. **Installable app** – `public/manifest.webmanifest`, install button (no service worker in preview).
-11. **Browser checks** of sign-in, checkout (buyer → operator → seller → payout) and operator access.
-12. **Research write-up** – Glovo and Temu weak points and how KAMPUS KART answers them (not done;
-    the build so far follows the weak points listed in the original brief).
+1. **Browser check** of everything listed under "Built on 17 Dec" (nothing was opened in a browser).
+2. **Account** `/account` – placeholder page now. Needs profile (saveProfile), student verification
+   (submitVerification), saved products (getSavedProducts), sign out and manage account.
+3. **Seller area** `/seller` – placeholder page now. Needs apply, products with image upload, orders.
+4. **Operator** `/operator` – no route file yet. Needs universities and demand, pickup points, student
+   and shop reviews, transfer verification, payouts, settings, shop-for-me requests. Role-gated.
+5. **Shop for me** `/shop-for-me` and **Help** `/help` – placeholder pages now.
+6. **Browser checks** of sign-in, checkout (buyer → operator → seller → payout) and operator access.
+7. **Research write-up** – Glovo and Temu weak points and how KAMPUS KART answers them (not done).
 
 ## Waiting on the owner
 

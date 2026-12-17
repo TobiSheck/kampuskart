@@ -14,7 +14,11 @@ export const Route = createFileRoute("/sign-in")({
   head: () => ({
     meta: [
       { title: "Sign in – KAMPUS KART" },
-      { name: "description", content: "Sign in or create your KAMPUS KART account to order, save products and sell on campus." },
+      {
+        name: "description",
+        content:
+          "Sign in or create your KAMPUS KART account to order, save products and sell on campus.",
+      },
       { property: "og:title", content: "Sign in – KAMPUS KART" },
       { property: "og:description", content: "One account to buy and sell on your campus." },
       { property: "og:type", content: "website" },
@@ -32,9 +36,14 @@ function SignIn() {
     <Page className="max-w-md py-16">
       <div className="rounded-xl border bg-card p-6">
         <p className="eyebrow">KAMPUS KART</p>
-        <h1 className="mt-1 text-2xl font-bold">{session ? "You're signed in" : "Sign in to your account"}</h1>
+        <h1 className="mt-1 text-2xl font-bold">
+          {session ? "You're signed in" : "Sign in to your account"}
+        </h1>
         {search.error && (
-          <p role="alert" className="mt-3 rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          <p
+            role="alert"
+            className="mt-3 rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive"
+          >
             Sign-in did not complete.{" "}
             {search.error === "access_denied"
               ? "This account isn't allowed to sign in."

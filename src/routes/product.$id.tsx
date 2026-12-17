@@ -21,7 +21,10 @@ export const Route = createFileRoute("/product/$id")({
       return { meta: [{ title: "Product – KAMPUS KART" }, { name: "robots", content: "noindex" }] };
     const p = loaderData.product;
     const title = `${p.name} – KAMPUS KART`;
-    const description = (p.description || `${p.name} from ${p.vendor} on KAMPUS KART.`).slice(0, 155);
+    const description = (p.description || `${p.name} from ${p.vendor} on KAMPUS KART.`).slice(
+      0,
+      155,
+    );
     return {
       meta: [
         { title },
@@ -54,11 +57,21 @@ function ProductPage() {
   const soldOut = !p.isPreview && p.stock < 1;
   return (
     <Page>
-      <Link to="/" hash="products" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+      <Link
+        to="/"
+        hash="products"
+        className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+      >
         <ChevronLeft className="size-4" /> Back to the shop
       </Link>
       <div className="mt-4 grid gap-8 md:grid-cols-2">
-        <ProductImage src={p.imageUrl} alt={p.name} category={p.category} eager className="rounded-xl" />
+        <ProductImage
+          src={p.imageUrl}
+          alt={p.name}
+          category={p.category}
+          eager
+          className="rounded-xl"
+        />
         <div>
           <span
             className={cn(
@@ -99,10 +112,17 @@ function ProductPage() {
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
             <Button size="lg" disabled={p.isPreview || soldOut} onClick={() => add(p)}>
-              <ShoppingCart /> {p.isPreview ? "Not on sale yet" : soldOut ? "Sold out" : "Add to cart"}
+              <ShoppingCart />{" "}
+              {p.isPreview ? "Not on sale yet" : soldOut ? "Sold out" : "Add to cart"}
             </Button>
-            <Button size="lg" variant="outline" aria-pressed={saved} onClick={() => save.toggle(p.id)}>
-              <Heart className={cn(saved && "fill-primary text-primary")} /> {saved ? "Saved" : "Save"}
+            <Button
+              size="lg"
+              variant="outline"
+              aria-pressed={saved}
+              onClick={() => save.toggle(p.id)}
+            >
+              <Heart className={cn(saved && "fill-primary text-primary")} />{" "}
+              {saved ? "Saved" : "Save"}
             </Button>
           </div>
         </div>
@@ -127,14 +147,18 @@ function ProductPage() {
                     {[1, 2, 3, 4, 5].map((n) => (
                       <Star
                         key={n}
-                        className={cn("size-4", n <= r.rating ? "fill-primary text-primary" : "text-border")}
+                        className={cn(
+                          "size-4",
+                          n <= r.rating ? "fill-primary text-primary" : "text-border",
+                        )}
                       />
                     ))}
                   </span>
                 </div>
                 {r.comment && <p className="mt-2 text-sm">{r.comment}</p>}
                 <p className="mt-2 text-xs text-muted-foreground">
-                  Verified purchase · {new Date(r.createdAt).toLocaleDateString("en-NG", { dateStyle: "medium" })}
+                  Verified purchase ·{" "}
+                  {new Date(r.createdAt).toLocaleDateString("en-NG", { dateStyle: "medium" })}
                 </p>
               </li>
             ))}
