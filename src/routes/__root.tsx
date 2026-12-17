@@ -1,17 +1,30 @@
+import { AuthSessionProvider } from "@lovable.dev/lovable-auth-js";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
-import appCss from "../styles.css?url";
+import { AuthDialogProvider } from "@/components/auth-dialog";
+import { MobileBar, SiteFooter, SiteHeader } from "@/components/site-chrome";
+import { Toaster } from "@/components/ui/sonner";
+import { lovable } from "@/integrations/lovable-client";
+import { universitiesQuery } from "@/lib/queries";
+import { getClientSession } from "@/lib/session.functions";
+
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import appCss from "../styles.css?url";
+
+const TITLE = "KAMPUS KART – Your campus. Your cart.";
+const DESCRIPTION =
+  "The campus marketplace for students: groceries, cooked meals and essentials from approved shops on your campus, with pickup points and on-campus delivery.";
 
 function NotFoundComponent() {
   return (
@@ -74,28 +87,39 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  headers: () => ({ "Cache-Control": "private, no-store" }),
+  beforeLoad: async () => ({
+    session: await getClientSession().catch((error) => {
+      console.error("Failed to load the session", error);
+      return null;
+    }),
+  }),
+  loader: ({ context }) => context.queryClient.ensureQueryData(universitiesQuery),
   head: () => ({
-    // Replace these placeholders with the app's name and description when first building the app.
-    // Each content route, / included, must still set its own head(). Never add og:image or
-    // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
+      { title: TITLE },
+      { name: "description", content: DESCRIPTION },
+      { name: "theme-color", content: "#1f1512" },
+      { name: "apple-mobile-web-app-title", content: "KAMPUS KART" },
+      { property: "og:site_name", content: "KAMPUS KART" },
+      { property: "og:title", content: TITLE },
+      { property: "og:description", content: DESCRIPTION },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
+      { rel: "stylesheet", href: appCss },
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
         rel: "stylesheet",
-        href: appCss,
+        href: "https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Space+Grotesk:wght@500;600;700&display=swap",
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.png", type: "image/png" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
     ],
   }),
   shellComponent: RootShell,
@@ -119,12 +143,31 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 function RootComponent() {
-  const { queryClient } = Route.useRouteContext();
+  const { queryClient, session } = Route.useRouteContext();
+  const universities = Route.useLoaderData();
+  // The server already loaded the universities; hand them to the browser's cache before first render.
+  if (!queryClient.getQueryData(universitiesQuery.queryKey)) {
+    queryClient.setQueryData(universitiesQuery.queryKey, universities);
+  }
+  // The operator area is a separate workspace without the shop's header and footer.
+  const bare = useRouterState({ select: (s) => s.location.pathname.startsWith("/operator") });
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <AuthSessionProvider client={lovable.auth} session={session}>
+        <AuthDialogProvider>
+          <div className={bare ? "min-h-screen" : "flex min-h-screen flex-col pb-16 md:pb-0"}>
+            {!bare && <SiteHeader />}
+            <main className="flex-1">
+              {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+              <Outlet />
+            </main>
+            {!bare && <SiteFooter />}
+            {!bare && <MobileBar />}
+          </div>
+          <Toaster position="top-center" richColors />
+        </AuthDialogProvider>
+      </AuthSessionProvider>
     </QueryClientProvider>
   );
 }

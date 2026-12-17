@@ -11,6 +11,7 @@ export function getAuth(): AuthServer {
     instance = createAuthServer({
       setup: AUTH_SETUP,
       trustRequestOrigin: true,
+      errorURL: "/sign-in",
     });
   }
   return instance;
