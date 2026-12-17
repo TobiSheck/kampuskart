@@ -9,24 +9,33 @@ export const getMe = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { supabase, userId } = context;
-    const [profile, verification, operator, shop, waitlist, saved, requested, settings] = await Promise.all([
-      supabase.from("profiles").select("display_name, phone, university_id").eq("user_id", userId).maybeSingle(),
-      supabase
-        .from("student_verifications")
-        .select("status, full_name, university_id, school_email, matric_number, review_note")
-        .eq("user_id", userId)
-        .maybeSingle(),
-      supabase.rpc("has_role", { _user_id: userId, _role: "operator" }),
-      supabase.from("shops").select("id, name, status").eq("owner_id", userId).maybeSingle(),
-      supabase.from("university_waitlist").select("university_id").eq("user_id", userId),
-      supabase.from("saved_items").select("product_id").eq("user_id", userId).limit(500),
-      supabase.from("universities").select("id, name, campus, city, status").eq("requested_by", userId).eq("status", "pending"),
-      supabase
-        .from("marketplace_settings")
-        .select("bank_name, account_name, account_number, delivery_fee")
-        .eq("id", 1)
-        .maybeSingle(),
-    ]);
+    const [profile, verification, operator, shop, waitlist, saved, requested, settings] =
+      await Promise.all([
+        supabase
+          .from("profiles")
+          .select("display_name, phone, university_id")
+          .eq("user_id", userId)
+          .maybeSingle(),
+        supabase
+          .from("student_verifications")
+          .select("status, full_name, university_id, school_email, matric_number, review_note")
+          .eq("user_id", userId)
+          .maybeSingle(),
+        supabase.rpc("has_role", { _user_id: userId, _role: "operator" }),
+        supabase.from("shops").select("id, name, status").eq("owner_id", userId).maybeSingle(),
+        supabase.from("university_waitlist").select("university_id").eq("user_id", userId),
+        supabase.from("saved_items").select("product_id").eq("user_id", userId).limit(500),
+        supabase
+          .from("universities")
+          .select("id, name, campus, city, status")
+          .eq("requested_by", userId)
+          .eq("status", "pending"),
+        supabase
+          .from("marketplace_settings")
+          .select("bank_name, account_name, account_number, delivery_fee")
+          .eq("id", 1)
+          .maybeSingle(),
+      ]);
     const s = settings.data;
     return {
       userId,
@@ -74,14 +83,22 @@ export const saveProfile = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
-    const row: { user_id: string; display_name?: string; phone?: string; university_id?: string | null; updated_at: string } = {
+    const row: {
+      user_id: string;
+      display_name?: string;
+      phone?: string;
+      university_id?: string | null;
+      updated_at: string;
+    } = {
       user_id: context.userId,
       updated_at: new Date().toISOString(),
     };
     if (data.displayName !== undefined) row.display_name = data.displayName;
     if (data.phone !== undefined) row.phone = data.phone;
     if (data.universityId !== undefined) row.university_id = data.universityId;
-    const { error } = await context.supabase.from("profiles").upsert(row, { onConflict: "user_id" });
+    const { error } = await context.supabase
+      .from("profiles")
+      .upsert(row, { onConflict: "user_id" });
     if (error) throw new Error("Could not save your details");
     return { ok: true };
   });
@@ -93,14 +110,21 @@ export const submitVerification = createServerFn({ method: "POST" })
       .object({
         fullName: text(100).min(2, "Enter your full name"),
         universityId: z.string().uuid("Choose your university"),
-        schoolEmail: z.union([z.literal(""), z.string().trim().email("Enter a valid email").max(255)]),
+        schoolEmail: z.union([
+          z.literal(""),
+          z.string().trim().email("Enter a valid email").max(255),
+        ]),
         matricNumber: text(40).min(3, "Enter your matric number"),
       })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    const { data: existing } = await supabase.from("student_verifications").select("id, status").eq("user_id", userId).maybeSingle();
+    const { data: existing } = await supabase
+      .from("student_verifications")
+      .select("id, status")
+      .eq("user_id", userId)
+      .maybeSingle();
     if (existing?.status === "verified") throw new Error("You are already verified");
     const fields = {
       full_name: data.fullName,
@@ -125,7 +149,10 @@ export const joinWaitlist = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase
       .from("university_waitlist")
-      .upsert({ university_id: data.universityId, user_id: context.userId }, { onConflict: "user_id,university_id", ignoreDuplicates: true });
+      .upsert(
+        { university_id: data.universityId, user_id: context.userId },
+        { onConflict: "user_id,university_id", ignoreDuplicates: true },
+      );
     if (error) throw new Error("Could not join the waitlist");
     return { ok: true };
   });
@@ -159,10 +186,17 @@ export const requestUniversity = createServerFn({ method: "POST" })
       const { data: existing } = await supabaseAdmin
         .from("universities")
         .select("id, status")
-        .ilike("name", data.name.replace(/[%_\\]/g, (m) => `\\${m}`))
-        .ilike("campus", campus.replace(/[%_\\]/g, (m) => `\\${m}`))
+        .ilike(
+          "name",
+          data.name.replace(/[%_\\]/g, (m) => `\\${m}`),
+        )
+        .ilike(
+          "campus",
+          campus.replace(/[%_\\]/g, (m) => `\\${m}`),
+        )
         .maybeSingle();
-      if (!existing || existing.status === "rejected") throw new Error("We can't take requests for this university right now");
+      if (!existing || existing.status === "rejected")
+        throw new Error("We can't take requests for this university right now");
       universityId = existing.id;
       status = existing.status;
     } else {
@@ -170,7 +204,10 @@ export const requestUniversity = createServerFn({ method: "POST" })
     }
     await supabase
       .from("university_waitlist")
-      .upsert({ university_id: universityId, user_id: userId }, { onConflict: "user_id,university_id", ignoreDuplicates: true });
+      .upsert(
+        { university_id: universityId, user_id: userId },
+        { onConflict: "user_id,university_id", ignoreDuplicates: true },
+      );
     return { universityId, status };
   });
 
@@ -180,8 +217,17 @@ export const toggleSaved = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
     const { error } = data.saved
-      ? await supabase.from("saved_items").upsert({ user_id: userId, product_id: data.productId }, { onConflict: "user_id,product_id", ignoreDuplicates: true })
-      : await supabase.from("saved_items").delete().eq("user_id", userId).eq("product_id", data.productId);
+      ? await supabase
+          .from("saved_items")
+          .upsert(
+            { user_id: userId, product_id: data.productId },
+            { onConflict: "user_id,product_id", ignoreDuplicates: true },
+          )
+      : await supabase
+          .from("saved_items")
+          .delete()
+          .eq("user_id", userId)
+          .eq("product_id", data.productId);
     if (error) throw new Error("Could not update your saved items");
     return { ok: true };
   });
@@ -198,7 +244,13 @@ export const getSavedProducts = createServerFn({ method: "GET" })
     return (data ?? [])
       .map((r) => r.products)
       .filter((p): p is NonNullable<typeof p> => Boolean(p && p.is_active))
-      .map((p) => ({ id: p.id, name: p.name, price: p.price, imageUrl: p.image_url, category: p.category }));
+      .map((p) => ({
+        id: p.id,
+        name: p.name,
+        price: p.price,
+        imageUrl: p.image_url,
+        category: p.category,
+      }));
   });
 
 export const createShopRequest = createServerFn({ method: "POST" })
@@ -216,8 +268,13 @@ export const createShopRequest = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
-    const { data: uni } = await context.supabase.from("universities").select("status").eq("id", data.universityId).maybeSingle();
-    if (uni?.status !== "live") throw new Error("Shop for me is only available on campuses where we operate");
+    const { data: uni } = await context.supabase
+      .from("universities")
+      .select("status")
+      .eq("id", data.universityId)
+      .maybeSingle();
+    if (uni?.status !== "live")
+      throw new Error("Shop for me is only available on campuses where we operate");
     const { error } = await context.supabase.from("shop_requests").insert({
       user_id: context.userId,
       contact_name: data.contactName,

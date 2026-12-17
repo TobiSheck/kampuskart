@@ -3,7 +3,13 @@ import { createContext, useCallback, useContext, useMemo, useState, type ReactNo
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { lovable } from "@/integrations/lovable-client";
 
 type Options = { callbackURL?: string; reason?: string };
@@ -16,7 +22,9 @@ export function useAuthDialog() {
 // Sign-in and sign-up both happen on the hosted page; these start them from a click.
 export function useAuthActions(callbackURL?: string) {
   const router = useRouter();
-  const target = () => callbackURL ?? (typeof window === "undefined" ? "/" : window.location.pathname + window.location.search);
+  const target = () =>
+    callbackURL ??
+    (typeof window === "undefined" ? "/" : window.location.pathname + window.location.search);
   const finish = (result: Promise<{ error?: { message?: string } | null }>, done?: () => void) => {
     void result.then(({ error }) => {
       if (error) {
@@ -29,9 +37,15 @@ export function useAuthActions(callbackURL?: string) {
   };
   return {
     signIn: (done?: () => void) =>
-      finish(lovable.auth.signIn({ callbackURL: target(), errorCallbackURL: "/sign-in", locale: "en" }), done),
+      finish(
+        lovable.auth.signIn({ callbackURL: target(), errorCallbackURL: "/sign-in", locale: "en" }),
+        done,
+      ),
     signUp: (done?: () => void) =>
-      finish(lovable.auth.signUp({ callbackURL: target(), errorCallbackURL: "/sign-in", locale: "en" }), done),
+      finish(
+        lovable.auth.signUp({ callbackURL: target(), errorCallbackURL: "/sign-in", locale: "en" }),
+        done,
+      ),
     signOut: () => finish(lovable.auth.signOut({ callbackURL: "/" })),
   };
 }
@@ -62,7 +76,11 @@ export function AuthDialogProvider({ children }: { children: ReactNode }) {
             <Button size="lg" onClick={() => actions.signIn(() => setOpen(false))}>
               Sign in
             </Button>
-            <Button size="lg" variant="outline" onClick={() => actions.signUp(() => setOpen(false))}>
+            <Button
+              size="lg"
+              variant="outline"
+              onClick={() => actions.signUp(() => setOpen(false))}
+            >
               Create account
             </Button>
           </div>

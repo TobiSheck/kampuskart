@@ -64,7 +64,11 @@ export function useCart() {
       const existing = current.find((i) => i.productId === item.productId);
       if (existing) {
         if (existing.quantity >= item.stock) return "max";
-        cartStore.set(current.map((i) => (i.productId === item.productId ? { ...i, ...item, quantity: i.quantity + 1 } : i)));
+        cartStore.set(
+          current.map((i) =>
+            i.productId === item.productId ? { ...i, ...item, quantity: i.quantity + 1 } : i,
+          ),
+        );
       } else {
         cartStore.set([...current, { ...item, quantity: 1 }]);
       }
@@ -74,7 +78,11 @@ export function useCart() {
       cartStore.set(
         cartStore
           .get()
-          .map((i) => (i.productId === productId ? { ...i, quantity: Math.min(quantity, Math.max(i.stock, 1)) } : i))
+          .map((i) =>
+            i.productId === productId
+              ? { ...i, quantity: Math.min(quantity, Math.max(i.stock, 1)) }
+              : i,
+          )
           .filter((i) => i.quantity > 0),
       );
     },
@@ -85,6 +93,10 @@ export function useCart() {
 }
 
 export function useCampusId(): [string | null, (id: string | null) => void] {
-  const id = useSyncExternalStore(campusStore.subscribe, campusStore.get, () => campusStore.initial);
+  const id = useSyncExternalStore(
+    campusStore.subscribe,
+    campusStore.get,
+    () => campusStore.initial,
+  );
   return [id, campusStore.set];
 }

@@ -30,17 +30,19 @@ export type Product = {
   reviewCount: number;
 };
 
-export const getUniversities = createServerFn({ method: "GET" }).handler(async (): Promise<University[]> => {
-  const { data, error } = await publicClient()
-    .from("universities")
-    .select("id, name, campus, city, status")
-    .order("status")
-    .order("name")
-    .order("campus")
-    .limit(1000);
-  if (error) throw new Error("Could not load universities");
-  return data;
-});
+export const getUniversities = createServerFn({ method: "GET" }).handler(
+  async (): Promise<University[]> => {
+    const { data, error } = await publicClient()
+      .from("universities")
+      .select("id, name, campus, city, status")
+      .order("status")
+      .order("name")
+      .order("campus")
+      .limit(1000);
+    if (error) throw new Error("Could not load universities");
+    return data;
+  },
+);
 
 const PRODUCT_COLUMNS =
   "id, name, description, category, price, unit_note, image_url, badge, preview_vendor, shop_id, university_id, stock, is_preview, shops(name, student_verified)";
@@ -95,7 +97,8 @@ async function ratingsFor(ids: string[]) {
     .select("product_id, average, review_count")
     .in("product_id", ids);
   for (const r of data ?? []) {
-    if (r.product_id) map.set(r.product_id, { average: Number(r.average ?? 0), count: r.review_count ?? 0 });
+    if (r.product_id)
+      map.set(r.product_id, { average: Number(r.average ?? 0), count: r.review_count ?? 0 });
   }
   return map;
 }
@@ -104,17 +107,33 @@ export const getCampusCatalog = createServerFn({ method: "GET" })
   .inputValidator((d) => z.object({ universityId: z.string().uuid().nullable() }).parse(d))
   .handler(async ({ data }) => {
     const db = publicClient();
-    let query = db.from("products").select(PRODUCT_COLUMNS).order("is_preview").order("created_at", { ascending: false }).order("id").limit(500);
+    let query = db
+      .from("products")
+      .select(PRODUCT_COLUMNS)
+      .order("is_preview")
+      .order("created_at", { ascending: false })
+      .order("id")
+      .limit(500);
     query = data.universityId
       ? query.or(`university_id.eq.${data.universityId},is_preview.eq.true`)
       : query.eq("is_preview", true);
     const [products, shops, points] = await Promise.all([
       query,
       data.universityId
-        ? db.from("shops").select("id, name, description, student_verified").eq("university_id", data.universityId).order("name").limit(200)
+        ? db
+            .from("shops")
+            .select("id, name, description, student_verified")
+            .eq("university_id", data.universityId)
+            .order("name")
+            .limit(200)
         : Promise.resolve({ data: [], error: null }),
       data.universityId
-        ? db.from("pickup_points").select("id, name, details").eq("university_id", data.universityId).eq("is_active", true).order("name")
+        ? db
+            .from("pickup_points")
+            .select("id, name, details")
+            .eq("university_id", data.universityId)
+            .eq("is_active", true)
+            .order("name")
         : Promise.resolve({ data: [], error: null }),
     ]);
     if (products.error) throw new Error("Could not load products");
@@ -136,7 +155,11 @@ export const getProduct = createServerFn({ method: "GET" })
   .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data }) => {
     const db = publicClient();
-    const { data: row } = await db.from("products").select(PRODUCT_COLUMNS).eq("id", data.id).maybeSingle();
+    const { data: row } = await db
+      .from("products")
+      .select(PRODUCT_COLUMNS)
+      .eq("id", data.id)
+      .maybeSingle();
     if (!row) return null;
     const [ratings, reviews] = await Promise.all([
       ratingsFor([data.id]),

@@ -1,7 +1,9 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import type { Database } from "@/integrations/supabase/types";
 
 import { CATEGORY_IDS, nextSellerStatus } from "./pricing";
 
@@ -61,37 +63,70 @@ export const applySeller = createServerFn({ method: "POST" })
         description: text(300),
         universityId: z.string().uuid("Choose your campus"),
         phone: text(20).min(7, "Enter a phone number"),
-        identityRef: text(120).min(3, "Enter your matric number, NIN or business registration number"),
+        identityRef: text(120).min(
+          3,
+          "Enter your matric number, NIN or business registration number",
+        ),
         payoutBank: text(60).min(2, "Enter your bank"),
         payoutAccountName: text(100).min(2, "Enter the account name"),
-        payoutAccountNumber: z.string().trim().regex(/^\d{10}$/, "Account number must be 10 digits"),
+        payoutAccountNumber: z
+          .string()
+          .trim()
+          .regex(/^\d{10}$/, "Account number must be 10 digits"),
       })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;
-    const { data: uni } = await supabase.from("universities").select("status").eq("id", data.universityId).maybeSingle();
-    if (uni?.status !== "live") throw new Error("You can sell on campuses where we already operate. Join the waitlist for yours.");
-    const { data: existing } = await supabase.from("shops").select("id, status").eq("owner_id", userId).maybeSingle();
+    const { data: uni } = await supabase
+      .from("universities")
+      .select("status")
+      .eq("id", data.universityId)
+      .maybeSingle();
+    if (uni?.status !== "live")
+      throw new Error(
+        "You can sell on campuses where we already operate. Join the waitlist for yours.",
+      );
+    const { data: existing } = await supabase
+      .from("shops")
+      .select("id, status")
+      .eq("owner_id", userId)
+      .maybeSingle();
     let shopId: string;
     if (!existing) {
       const { data: created, error } = await supabase
         .from("shops")
-        .insert({ owner_id: userId, name: data.name, description: data.description, university_id: data.universityId })
+        .insert({
+          owner_id: userId,
+          name: data.name,
+          description: data.description,
+          university_id: data.universityId,
+        })
         .select("id")
         .single();
       if (error) throw new Error("Could not send your application");
       shopId = created.id;
     } else {
       shopId = existing.id;
-      if (existing.status === "suspended") throw new Error("Your shop is suspended. Contact support.");
+      if (existing.status === "suspended")
+        throw new Error("Your shop is suspended. Contact support.");
       // The caller owns this shop (looked up by their own id above); status changes stay with the operator.
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
       const update =
         existing.status === "approved"
           ? { description: data.description }
-          : { name: data.name, description: data.description, university_id: data.universityId, status: "pending", review_note: null };
-      const { error } = await supabaseAdmin.from("shops").update(update).eq("id", shopId).eq("owner_id", userId);
+          : {
+              name: data.name,
+              description: data.description,
+              university_id: data.universityId,
+              status: "pending",
+              review_note: null,
+            };
+      const { error } = await supabaseAdmin
+        .from("shops")
+        .update(update)
+        .eq("id", shopId)
+        .eq("owner_id", userId);
       if (error) throw new Error("Could not update your shop");
     }
     const { error: detailsError } = await supabase.from("shop_private").upsert(
@@ -110,7 +145,7 @@ export const applySeller = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-async function approvedShop(context: { supabase: any; userId: string }) {
+async function approvedShop(context: { supabase: SupabaseClient<Database>; userId: string }) {
   const { data } = await context.supabase
     .from("shops")
     .select("id, university_id, status")
@@ -167,12 +202,20 @@ export const deleteProduct = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const shop = await approvedShop(context);
-    const { error } = await context.supabase.from("products").delete().eq("id", data.id).eq("shop_id", shop.id);
+    const { error } = await context.supabase
+      .from("products")
+      .delete()
+      .eq("id", data.id)
+      .eq("shop_id", shop.id);
     if (error) throw new Error("Could not remove the product");
     return { ok: true };
   });
 
-const IMAGE_TYPES: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+const IMAGE_TYPES: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+};
 
 export const uploadProductImage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -198,7 +241,12 @@ export const uploadProductImage = createServerFn({ method: "POST" })
 export const sellerUpdateOrder = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) =>
-    z.object({ orderId: z.string().uuid(), action: z.enum(["ready", "out_for_delivery", "completed"]) }).parse(d),
+    z
+      .object({
+        orderId: z.string().uuid(),
+        action: z.enum(["ready", "out_for_delivery", "completed"]),
+      })
+      .parse(d),
   )
   .handler(async ({ data, context }) => {
     const shop = await approvedShop(context);

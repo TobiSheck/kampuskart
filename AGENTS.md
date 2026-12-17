@@ -28,3 +28,13 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Working on this project
+
+- Plan and order of work: `roadmap.md`. Update it in the same change that finishes or adds a task. Why: Lovable and other assistants share it.
+- Before pushing, `bun run lint`, `bun run test` and `bun run build` must pass. Why: the connected branch must stay in a working state.
+- Stack: TanStack Start (React 19, file routes in `src/routes`, Tailwind v4 tokens in `src/styles.css`). Never add another router or edit `src/routeTree.gen.ts`.
+- Server logic lives in `src/lib/<name>.functions.ts` as `createServerFn` with `requireSupabaseAuth` where a signed-in user is needed; server-only helpers in `*.server.ts`. Why: an unguarded server function is public.
+- Screens call the existing server functions; they never query the database from the browser. Why: access rules are enforced in the functions.
+- `src/integrations/supabase/*` is generated and excluded from lint; type database writes with `TablesUpdate` / `TablesInsert` from `types.ts`, not loose records.
+- Database changes (tables, policies, seed data) go through Lovable, never hand-written migrations.

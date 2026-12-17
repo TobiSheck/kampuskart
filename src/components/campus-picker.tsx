@@ -6,7 +6,14 @@ import { toast } from "sonner";
 
 import { useAuthDialog } from "@/components/auth-dialog";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -37,7 +44,13 @@ export function useCampus() {
   return { universities, campus, setCampusId };
 }
 
-export function CampusPicker({ className, variant = "header" }: { className?: string; variant?: "header" | "field" }) {
+export function CampusPicker({
+  className,
+  variant = "header",
+}: {
+  className?: string;
+  variant?: "header" | "field";
+}) {
   const { universities, campus, setCampusId } = useCampus();
   const { session, me } = useMe();
   const openSignIn = useAuthDialog();
@@ -54,7 +67,9 @@ export function CampusPicker({ className, variant = "header" }: { className?: st
   const joinMutation = useMutation({
     mutationFn: (u: University) => join({ data: { universityId: u.id } }),
     onSuccess: (_r, u) => {
-      toast.success(`You're on the waitlist for ${campusLabel(u)}. We'll count your vote when we choose where to open next.`);
+      toast.success(
+        `You're on the waitlist for ${campusLabel(u)}. We'll count your vote when we choose where to open next.`,
+      );
       void queryClient.invalidateQueries({ queryKey: ["me"] });
     },
     onError: (e) => toast.error(e.message),
@@ -76,7 +91,9 @@ export function CampusPicker({ className, variant = "header" }: { className?: st
   });
 
   const results = useMemo(() => {
-    const own = (me?.requestedUniversities ?? []).filter((r) => !universities.some((u) => u.id === r.id));
+    const own = (me?.requestedUniversities ?? []).filter(
+      (r) => !universities.some((u) => u.id === r.id),
+    );
     const all = [...universities, ...own];
     const filtered = query.trim() ? all.filter((u) => matches(u, query)) : all;
     const rank = (u: University) => (u.status === "live" ? 0 : 1);
@@ -94,7 +111,9 @@ export function CampusPicker({ className, variant = "header" }: { className?: st
     if (u.status !== "waitlist") return;
     if (!session) {
       setOpen(false);
-      openSignIn({ reason: `Sign in to join the waitlist for ${campusLabel(u)}. We open next where the most students are waiting.` });
+      openSignIn({
+        reason: `Sign in to join the waitlist for ${campusLabel(u)}. We open next where the most students are waiting.`,
+      });
       return;
     }
     if (!me?.waitlistIds.includes(u.id)) joinMutation.mutate(u);
@@ -119,7 +138,9 @@ export function CampusPicker({ className, variant = "header" }: { className?: st
             aria-label="Choose your campus"
             className={cn(
               "grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1.5 rounded-md text-left text-sm font-medium",
-              variant === "field" ? "h-10 w-full border border-input bg-card px-3" : "h-10 px-2 hover:bg-secondary",
+              variant === "field"
+                ? "h-10 w-full border border-input bg-card px-3"
+                : "h-10 px-2 hover:bg-secondary",
               className,
             )}
           >
@@ -197,7 +218,8 @@ export function CampusPicker({ className, variant = "header" }: { className?: st
           <DialogHeader>
             <DialogTitle>Bring KAMPUS KART to your campus</DialogTitle>
             <DialogDescription>
-              Tell us where you study. Your request goes to our team and you join the waitlist for that campus.
+              Tell us where you study. Your request goes to our team and you join the waitlist for
+              that campus.
             </DialogDescription>
           </DialogHeader>
           <form
@@ -209,16 +231,36 @@ export function CampusPicker({ className, variant = "header" }: { className?: st
           >
             <div className="grid gap-1.5">
               <Label htmlFor="req-name">University</Label>
-              <Input id="req-name" required minLength={3} maxLength={120} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="e.g. Federal University Oye-Ekiti" />
+              <Input
+                id="req-name"
+                required
+                minLength={3}
+                maxLength={120}
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                placeholder="e.g. Federal University Oye-Ekiti"
+              />
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="grid gap-1.5">
                 <Label htmlFor="req-campus">Campus</Label>
-                <Input id="req-campus" maxLength={80} value={form.campus} onChange={(e) => setForm({ ...form, campus: e.target.value })} placeholder="Main Campus" />
+                <Input
+                  id="req-campus"
+                  maxLength={80}
+                  value={form.campus}
+                  onChange={(e) => setForm({ ...form, campus: e.target.value })}
+                  placeholder="Main Campus"
+                />
               </div>
               <div className="grid gap-1.5">
                 <Label htmlFor="req-city">Town or city</Label>
-                <Input id="req-city" maxLength={80} value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} placeholder="Oye-Ekiti" />
+                <Input
+                  id="req-city"
+                  maxLength={80}
+                  value={form.city}
+                  onChange={(e) => setForm({ ...form, city: e.target.value })}
+                  placeholder="Oye-Ekiti"
+                />
               </div>
             </div>
             <DialogFooter>

@@ -1,7 +1,9 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import type { Database } from "@/integrations/supabase/types";
 
 import { computeTotals } from "./pricing";
 
@@ -12,7 +14,12 @@ export const placeOrder = createServerFn({ method: "POST" })
   .inputValidator((d) =>
     z
       .object({
-        items: z.array(z.object({ productId: z.string().uuid(), quantity: z.number().int().min(1).max(50) })).min(1).max(40),
+        items: z
+          .array(
+            z.object({ productId: z.string().uuid(), quantity: z.number().int().min(1).max(50) }),
+          )
+          .min(1)
+          .max(40),
         fulfilment: z.enum(["pickup", "delivery"]),
         pickupPointId: z.string().uuid().nullable(),
         deliveryAddress: text(300),
@@ -27,10 +34,16 @@ export const placeOrder = createServerFn({ method: "POST" })
     const [products, verification, settings] = await Promise.all([
       supabase
         .from("products")
-        .select("id, name, category, price, stock, is_active, is_preview, shop_id, university_id, shops(status, owner_id)")
+        .select(
+          "id, name, category, price, stock, is_active, is_preview, shop_id, university_id, shops(status, owner_id)",
+        )
         .in("id", ids),
       supabase.from("student_verifications").select("status").eq("user_id", userId).maybeSingle(),
-      supabase.from("marketplace_settings").select("bank_name, account_number, delivery_fee").eq("id", 1).maybeSingle(),
+      supabase
+        .from("marketplace_settings")
+        .select("bank_name, account_number, delivery_fee")
+        .eq("id", 1)
+        .maybeSingle(),
     ]);
     if (!settings.data?.bank_name || !settings.data.account_number) {
       throw new Error("Payments are not open yet. Please check back soon.");
@@ -38,12 +51,24 @@ export const placeOrder = createServerFn({ method: "POST" })
     const byId = new Map((products.data ?? []).map((p) => [p.id, p]));
     const lines = data.items.map((item) => {
       const p = byId.get(item.productId);
-      if (!p || !p.is_active || p.is_preview || !p.shop_id || !p.university_id || p.shops?.status !== "approved") {
+      if (
+        !p ||
+        !p.is_active ||
+        p.is_preview ||
+        !p.shop_id ||
+        !p.university_id ||
+        p.shops?.status !== "approved"
+      ) {
         throw new Error("An item in your cart is no longer available. Remove it and try again.");
       }
       if (p.shops.owner_id === userId) throw new Error("You can't order from your own shop");
       if (p.stock < item.quantity) throw new Error(`Only ${p.stock} left of ${p.name}`);
-      return { product: p, shopId: p.shop_id, universityId: p.university_id, quantity: item.quantity };
+      return {
+        product: p,
+        shopId: p.shop_id,
+        universityId: p.university_id,
+        quantity: item.quantity,
+      };
     });
     const universityId = lines[0]!.universityId;
     if (lines.some((l) => l.universityId !== universityId)) {
@@ -58,7 +83,8 @@ export const placeOrder = createServerFn({ method: "POST" })
         .select("name, university_id, is_active")
         .eq("id", data.pickupPointId)
         .maybeSingle();
-      if (!point || !point.is_active || point.university_id !== universityId) throw new Error("Choose a pickup point on this campus");
+      if (!point || !point.is_active || point.university_id !== universityId)
+        throw new Error("Choose a pickup point on this campus");
       pickupName = point.name;
     } else if (data.deliveryAddress.length < 5) {
       throw new Error("Tell us your hostel or hall and room for delivery");
@@ -72,7 +98,9 @@ export const placeOrder = createServerFn({ method: "POST" })
     const created: string[] = [];
 
     const undo = async () => {
-      await Promise.all(taken.map((t) => supabaseAdmin.rpc("restore_stock", { _product: t.id, _qty: t.quantity })));
+      await Promise.all(
+        taken.map((t) => supabaseAdmin.rpc("restore_stock", { _product: t.id, _qty: t.quantity })),
+      );
       if (created.length) await supabaseAdmin.from("orders").delete().in("id", created);
     };
 
@@ -80,14 +108,21 @@ export const placeOrder = createServerFn({ method: "POST" })
       for (const shopId of shops) {
         const shopLines = lines.filter((l) => l.shopId === shopId);
         const totals = computeTotals({
-          lines: shopLines.map((l) => ({ price: l.product.price, quantity: l.quantity, category: l.product.category })),
+          lines: shopLines.map((l) => ({
+            price: l.product.price,
+            quantity: l.quantity,
+            category: l.product.category,
+          })),
           verifiedStudent: verified,
           now,
           fulfilment: data.fulfilment,
           deliveryFee: settings.data.delivery_fee,
         });
         for (const l of shopLines) {
-          const { data: ok } = await supabaseAdmin.rpc("decrement_stock", { _product: l.product.id, _qty: l.quantity });
+          const { data: ok } = await supabaseAdmin.rpc("decrement_stock", {
+            _product: l.product.id,
+            _qty: l.quantity,
+          });
           if (!ok) throw new Error(`${l.product.name} just sold out`);
           taken.push({ id: l.product.id, quantity: l.quantity });
         }
@@ -128,12 +163,16 @@ export const placeOrder = createServerFn({ method: "POST" })
       await undo();
       throw error;
     }
-    await supabase
-      .from("profiles")
-      .upsert(
-        { user_id: userId, display_name: data.buyerName, phone: data.phone, university_id: universityId, updated_at: now.toISOString() },
-        { onConflict: "user_id" },
-      );
+    await supabase.from("profiles").upsert(
+      {
+        user_id: userId,
+        display_name: data.buyerName,
+        phone: data.phone,
+        university_id: universityId,
+        updated_at: now.toISOString(),
+      },
+      { onConflict: "user_id" },
+    );
     return { orders: created.length };
   });
 
@@ -181,7 +220,10 @@ export const listMyOrders = createServerFn({ method: "GET" })
     }));
   });
 
-async function ownOrder(context: { supabase: any; userId: string }, orderId: string) {
+async function ownOrder(
+  context: { supabase: SupabaseClient<Database>; userId: string },
+  orderId: string,
+) {
   const { data } = await context.supabase
     .from("orders")
     .select("id, status, buyer_id")
@@ -195,7 +237,12 @@ async function ownOrder(context: { supabase: any; userId: string }, orderId: str
 export const submitPayment = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) =>
-    z.object({ orderId: z.string().uuid(), reference: text(120).min(3, "Enter the transfer reference or sender name") }).parse(d),
+    z
+      .object({
+        orderId: z.string().uuid(),
+        reference: text(120).min(3, "Enter the transfer reference or sender name"),
+      })
+      .parse(d),
   )
   .handler(async ({ data, context }) => {
     const order = await ownOrder(context, data.orderId);
@@ -221,7 +268,8 @@ export const cancelOrder = createServerFn({ method: "POST" })
   .inputValidator((d) => z.object({ orderId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
     const order = await ownOrder(context, data.orderId);
-    if (order.status !== "awaiting_payment") throw new Error("Only orders that haven't been paid can be cancelled here");
+    if (order.status !== "awaiting_payment")
+      throw new Error("Only orders that haven't been paid can be cancelled here");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { cancelAndRestock } = await import("./orders.server");
     await cancelAndRestock(supabaseAdmin, order.id, "Cancelled by buyer");
@@ -248,7 +296,13 @@ export const confirmReceived = createServerFn({ method: "POST" })
 export const leaveReview = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) =>
-    z.object({ orderItemId: z.string().uuid(), rating: z.number().int().min(1).max(5), comment: text(600) }).parse(d),
+    z
+      .object({
+        orderItemId: z.string().uuid(),
+        rating: z.number().int().min(1).max(5),
+        comment: text(600),
+      })
+      .parse(d),
   )
   .handler(async ({ data, context }) => {
     const { supabase, userId } = context;

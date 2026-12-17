@@ -68,7 +68,9 @@ export type OrderStatus =
   | "completed"
   | "cancelled";
 
-export function orderSteps(fulfilment: "pickup" | "delivery"): { status: OrderStatus; label: string }[] {
+export function orderSteps(
+  fulfilment: "pickup" | "delivery",
+): { status: OrderStatus; label: string }[] {
   return fulfilment === "delivery"
     ? [
         { status: "awaiting_payment", label: "Order placed" },

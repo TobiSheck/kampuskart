@@ -44,7 +44,12 @@ describe("student discount", () => {
 
 describe("delivery fee", () => {
   it("is charged on delivery only", () => {
-    const base = { lines: [rice], verifiedStudent: false, now: new Date("2026-12-20"), deliveryFee: 500 };
+    const base = {
+      lines: [rice],
+      verifiedStudent: false,
+      now: new Date("2026-12-20"),
+      deliveryFee: 500,
+    };
     expect(computeTotals({ ...base, fulfilment: "delivery" }).total).toBe(3500);
     expect(computeTotals({ ...base, fulfilment: "pickup" }).total).toBe(3000);
   });
