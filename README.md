@@ -1,55 +1,89 @@
-# Kampuskart 
+# KAMPUS KART 🛒
 
-Rebuild my campus marketplace app KAMPUS KART ("Your campus. Your cart.") as a new project. The current version is live at https://study-hall-market.lovable.app. Use it as the reference for look, content and structure. The user's request, in their words:
+> **Your campus. Your cart.**  
+> Hyperlocal e-commerce, verified student vendors, and last-mile dispatch logistics tailored for African tertiary institutions.
 
-"Research Glovo and temu and find weak points for this proposal that you can solve.
+---
 
-The first one I want to point out is the fact that the options for universities are very limited. What I mean is, the constraint for the universities. I need it to be instead of a fixed number of university's, the university (for students) should be given chance for the user to type in his/her university (which may then pop up as a confirmed uni or location where we operate)
+## 💡 The Opportunity
 
-the seller and buyer optionality of signin I like (but as I said, for it to fulfil how working models already do this but with a focus on uni-students)
+Mainstream delivery platforms (e.g., Glovo, Chowdeck) and cross-border marketplaces (e.g., Temu) struggle inside university campuses:
+- **High delivery fees:** ₦800–₦1,500 delivery charges break unit economics on a ₦2,500 student meal or grocery basket.
+- **Access barriers:** External dispatch riders often cannot navigate campus gates, faculty zones, or student hostels.
+- **Trust & quality:** Unverified sellers, fake ratings, and delayed refunds erode buyer confidence.
 
-Me as the editor or maker, I should have a separate login path.
+**KAMPUS KART** solves this with a campus-native marketplace built for low-trust, high-frequency student demand:
+1. **Dynamic Campus Discovery:** Students type their institution to find active campus hubs or join waitlists, giving us clear demand signals for expansion.
+2. **Escrow & Quality Control:** Buyers prepay via bank transfer; funds are held centrally until delivery is confirmed. Sellers receive consolidated daily payouts at 6:00 PM.
+3. **Dedicated Campus Fleet:** Integrated with dispatch partners like **Valer Logistics**, matching designated motorbike riders and campus runners to specific university zones.
+4. **Verified Student Vendors:** Student entrepreneurs and local campus merchants sell with verified badges, real order reviews, and direct inventory controls.
 
-In the end I want this into a fully executable mobile app/laptop"
+---
 
-## What the current app has (from its live site)
-- **Storefront (/):** the hero reads "Campus shopping, made easier.", with "Shop campus picks" and "Shop for me" buttons. Below it are category tiles (Groceries, Cooked meals, Fresh produce, Personal care, Frozen foods, Snacks & drinks, Household), a promo card ("10% student discount", frozen foods, 1–31 January 2027, for verified students) and product cards priced in ₦ with save and add-to-cart buttons. There's a "Shop for me" section ("Send the list. We'll find the rest.", where students send a shopping list and preferred brands), "Meet the campus shops" vendor tiles, and a 3-step section: Pick your campus, Find your good stuff, Pickup or delivery. The header has search, a campus dropdown, the cart, Sell and Sign in.
-- **Campus dropdown:** fixed to 4 options only: University of Lagos · Akoka Campus; University of Nigeria · Enugu Campus; University of Ibadan · Main Campus; University of Nigeria · Nsukka Campus.
-- **Buyer sign-in:** a modal titled "Your buyer account" with Continue with Google or Lovable, for saved details, student verification, orders and checkout.
-- **Seller portal (/seller):** a separate area. Sellers apply with their campus, contact details, an identity or business reference and a payout account. An operator approves, rejects with a note, or suspends. Approved sellers publish products and see an order only after payment is verified. The operator deducts the marketplace fee and records the payout along with its transfer reference.
-- **Operator portal (/operator):** a restricted area for reviewing identity details, approving universities, verifying transfers by hand and recording seller payouts. Signing in also requires the operator role. It is currently linked in the public footer ("Operator management").
-- Products and vendors are labelled previews. Only "LIVE PRODUCT" items from approved sellers can be checked out.
+## 🚀 Key Modules
 
-## Weak points found (from Glovo and Temu research and the live app), to solve in this build
-- **Fixed university list:** students type their university and get suggestions as they type. A university where we operate shows as confirmed. One we don't serve yet can still be submitted, so the student joins its waitlist or the request is sent for operator approval. The operator sees demand for each university to decide where to expand.
-- **Buyer and seller sign-in:** keep both options (the user likes this). Make it work the way established apps like Glovo and Vinted do, but focused on university students: one account that can buy and also become a seller, with a buyer/seller switch, plus student verification.
-- **Separate login path for the owner/editor:** a dedicated operator/admin login route that isn't linked from the public storefront, with role-based access.
-- **Trust (Temu's weak spot: fake reviews, poor quality, hard refunds):** verified-student sellers, reviews only from buyers who completed an order, and a clear order status from paid to ready to delivered or picked up.
-- **Delivery (Glovo's weak spot: slow service, areas dropped):** campus pickup points or on-campus delivery, chosen at checkout.
-- **Mobile app and laptop:** a fully working, installable app (PWA) that works well on phones and laptops.
+### 1. Buyer Storefront & PWA (`/`)
+- Mobile-first, installable Progressive Web App (PWA).
+- Type-ahead campus selector covering live campuses (launching with Delta State University, Abraka) and automated waitlist tracking for upcoming schools.
+- Fast category browsing (Groceries, Cooked meals, Fresh produce, Frozen foods, Personal care, Snacks & drinks, Household).
+- Flexible fulfillment: on-campus pickup points (₦0) or hostel delivery via campus dispatch.
 
-## Open (builder decides)
-Architecture and backend, auth methods, the starting list of universities (seed it with the 4 campuses as live), how student verification works, the payment flow (keep the current manual transfer verification unless something better is easy to do now, and say what's left to connect), empty and loading states, and layouts across devices.
+### 2. Seller Portal (`/seller`)
+- Multi-step onboarding with campus affiliation, identity checks, and payout bank details.
+- Inventory manager with instant in-stock/sold-out toggles, product photo uploads, and pricing controls.
+- Live order queue displaying paid orders with step-by-step dispatch actions (`Ready` → `On the way` → `Delivered`).
+- Daily earnings breakdown and fee transparency.
 
-Build a real working app, not a clickable prototype.
+### 3. Operator Command Center (`/operator`)
+- Role-gated administrative suite completely isolated from public navigation.
+- Manual transfer verification queue matching student bank receipts against central accounts.
+- University demand heatmap & expansion manager.
+- Dispatch rider registry linking specific logistics partners (e.g., Valer Logistics) and riders to individual campuses.
+- Daily 6:00 PM seller payout settlement tools.
 
-This project was built with [Lovable](https://lovable.dev).
+### 4. Student Verification & Account (`/account`)
+- Seamless buyer account management.
+- Student matriculation/ID verification flow granting verified badges and exclusive student discounts.
 
-## Build with Lovable
+---
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/2425ed8d-2fde-4523-a846-63c252d564f4).
+## 🛠️ Tech Stack
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+- **Framework:** [TanStack Start](https://tanstack.com/start) (React 19, TypeScript, SSR/SSG)
+- **Styling & UI:** Tailwind CSS v4, custom semantic design tokens, DM Sans & Space Grotesk typography
+- **Data & Auth:** Lovable Cloud (PostgreSQL, Row-Level Security, Managed OIDC Identity)
+- **Architecture:** Guarded server functions (`createServerFn`), zero direct browser database queries
 
-## Development
+---
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+## 📦 Getting Started
 
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
-```
+### Prerequisites
+- [Bun](https://bun.sh) (v1.2+)
+
+### Local Setup
+```bash
+# Clone the repository
+git clone https://github.com/TobiSheck/kampuskart.git
+cd kampuskart
+
+# Install dependencies
+bun install
+
+# Start development server
+bun run dev
+Quality Checks
+
+bun run lint      # Code quality & formatting
+bun run test      # Unit and domain tests
+bun run build     # Production bundle validation
+
+
+📄 License
+
+Private & Proprietary. All rights reserved by KAMPUS KART.
+
+
+You can copy this directly into your GitHub repository's `README.md`, or if you'd like any section refined or tailored further, let me know!
+
+
