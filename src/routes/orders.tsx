@@ -272,6 +272,22 @@ function OrderCard({ order }: { order: Order }) {
         </div>
       )}
 
+      {order.fulfilment === "delivery" &&
+        order.riderName &&
+        ["paid", "ready", "out_for_delivery"].includes(order.status) && (
+          <p className="rounded-lg bg-secondary px-3 py-2 text-sm">
+            Your rider: <strong>{order.riderName}</strong>
+            {order.riderPhone && (
+              <>
+                {" · "}
+                <a className="underline" href={`tel:${order.riderPhone}`}>
+                  {order.riderPhone}
+                </a>
+              </>
+            )}
+          </p>
+        )}
+
       <div className="flex flex-wrap gap-2">
         {order.status === "awaiting_payment" && (
           <Button

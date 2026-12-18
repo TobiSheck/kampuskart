@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as CartRouteImport } from './routes/cart'
 import { Route as HelpRouteImport } from './routes/help'
+import { Route as OperatorRouteImport } from './routes/operator'
 import { Route as OrdersRouteImport } from './routes/orders'
 import { Route as SellerRouteImport } from './routes/seller'
 import { Route as ShopForMeRouteImport } from './routes/shop-for-me'
@@ -39,6 +40,11 @@ const CartRoute = CartRouteImport.update({
 const HelpRoute = HelpRouteImport.update({
   id: '/help',
   path: '/help',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OperatorRoute = OperatorRouteImport.update({
+  id: '/operator',
+  path: '/operator',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OrdersRoute = OrdersRouteImport.update({
@@ -82,6 +88,7 @@ export interface FileRoutesByFullPath {
   '/account': typeof AccountRoute
   '/cart': typeof CartRoute
   '/help': typeof HelpRoute
+  '/operator': typeof OperatorRoute
   '/orders': typeof OrdersRoute
   '/seller': typeof SellerRoute
   '/shop-for-me': typeof ShopForMeRoute
@@ -95,6 +102,7 @@ export interface FileRoutesByTo {
   '/account': typeof AccountRoute
   '/cart': typeof CartRoute
   '/help': typeof HelpRoute
+  '/operator': typeof OperatorRoute
   '/orders': typeof OrdersRoute
   '/seller': typeof SellerRoute
   '/shop-for-me': typeof ShopForMeRoute
@@ -109,6 +117,7 @@ export interface FileRoutesById {
   '/account': typeof AccountRoute
   '/cart': typeof CartRoute
   '/help': typeof HelpRoute
+  '/operator': typeof OperatorRoute
   '/orders': typeof OrdersRoute
   '/seller': typeof SellerRoute
   '/shop-for-me': typeof ShopForMeRoute
@@ -124,6 +133,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/cart'
     | '/help'
+    | '/operator'
     | '/orders'
     | '/seller'
     | '/shop-for-me'
@@ -137,6 +147,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/cart'
     | '/help'
+    | '/operator'
     | '/orders'
     | '/seller'
     | '/shop-for-me'
@@ -150,6 +161,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/cart'
     | '/help'
+    | '/operator'
     | '/orders'
     | '/seller'
     | '/shop-for-me'
@@ -164,6 +176,7 @@ export interface RootRouteChildren {
   AccountRoute: typeof AccountRoute
   CartRoute: typeof CartRoute
   HelpRoute: typeof HelpRoute
+  OperatorRoute: typeof OperatorRoute
   OrdersRoute: typeof OrdersRoute
   SellerRoute: typeof SellerRoute
   ShopForMeRoute: typeof ShopForMeRoute
@@ -201,6 +214,13 @@ declare module '@tanstack/react-router' {
       path: '/help'
       fullPath: '/help'
       preLoaderRoute: typeof HelpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/operator': {
+      id: '/operator'
+      path: '/operator'
+      fullPath: '/operator'
+      preLoaderRoute: typeof OperatorRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/orders': {
@@ -260,6 +280,7 @@ const rootRouteChildren: RootRouteChildren = {
   AccountRoute: AccountRoute,
   CartRoute: CartRoute,
   HelpRoute: HelpRoute,
+  OperatorRoute: OperatorRoute,
   OrdersRoute: OrdersRoute,
   SellerRoute: SellerRoute,
   ShopForMeRoute: ShopForMeRoute,

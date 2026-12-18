@@ -8,6 +8,13 @@
       "when": 1797451606738,
       "tag": "0000_kampus_kart_core",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797616798257,
+      "tag": "0001_riders_per_university",
+      "breakpoints": true
     }
   ]
 }

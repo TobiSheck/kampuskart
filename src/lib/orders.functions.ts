@@ -183,7 +183,7 @@ export const listMyOrders = createServerFn({ method: "GET" })
     const { data, error } = await supabase
       .from("orders")
       .select(
-        "id, code, status, fulfilment, pickup_point_name, delivery_address, subtotal, discount, delivery_fee, total, transfer_reference, payment_note, cancelled_reason, created_at, shops(name), order_items(id, product_id, name, price, quantity, reviews(rating, comment))",
+        "id, code, status, fulfilment, pickup_point_name, delivery_address, subtotal, discount, delivery_fee, total, transfer_reference, payment_note, cancelled_reason, created_at, rider_name, rider_phone, shops(name), order_items(id, product_id, name, price, quantity, reviews(rating, comment))",
       )
       .eq("buyer_id", userId)
       .order("created_at", { ascending: false })
@@ -204,6 +204,8 @@ export const listMyOrders = createServerFn({ method: "GET" })
       transferReference: o.transfer_reference,
       paymentNote: o.payment_note,
       cancelledReason: o.cancelled_reason,
+      riderName: o.rider_name,
+      riderPhone: o.rider_phone,
       createdAt: o.created_at,
       shopName: o.shops?.name ?? "Campus shop",
       items: o.order_items.map((i) => {

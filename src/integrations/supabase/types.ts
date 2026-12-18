@@ -115,6 +115,9 @@ export type Database = {
           pickup_point_id: string | null
           pickup_point_name: string | null
           ready_at: string | null
+          rider_id: string | null
+          rider_name: string | null
+          rider_phone: string | null
           shop_id: string
           status: string
           subtotal: number
@@ -146,6 +149,9 @@ export type Database = {
           pickup_point_id?: string | null
           pickup_point_name?: string | null
           ready_at?: string | null
+          rider_id?: string | null
+          rider_name?: string | null
+          rider_phone?: string | null
           shop_id: string
           status?: string
           subtotal: number
@@ -176,6 +182,9 @@ export type Database = {
           pickup_point_id?: string | null
           pickup_point_name?: string | null
           ready_at?: string | null
+          rider_id?: string | null
+          rider_name?: string | null
+          rider_phone?: string | null
           shop_id?: string
           status?: string
           subtotal?: number
@@ -189,6 +198,13 @@ export type Database = {
             columns: ["pickup_point_id"]
             isOneToOne: false
             referencedRelation: "pickup_points"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "orders_rider_id_fkey"
+            columns: ["rider_id"]
+            isOneToOne: false
+            referencedRelation: "riders"
             referencedColumns: ["id"]
           },
           {
@@ -407,6 +423,48 @@ export type Database = {
             columns: ["shop_id"]
             isOneToOne: false
             referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      riders: {
+        Row: {
+          company: string
+          created_at: string
+          id: string
+          is_active: boolean
+          name: string
+          phone: string
+          university_id: string
+          vehicle_note: string
+        }
+        ComputedFields: never
+        Insert: {
+          company?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name: string
+          phone: string
+          university_id: string
+          vehicle_note?: string
+        }
+        Update: {
+          company?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          name?: string
+          phone?: string
+          university_id?: string
+          vehicle_note?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "riders_university_id_fkey"
+            columns: ["university_id"]
+            isOneToOne: false
+            referencedRelation: "universities"
             referencedColumns: ["id"]
           },
         ]

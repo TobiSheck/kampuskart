@@ -36,7 +36,7 @@ export const getSellerHome = createServerFn({ method: "GET" })
       supabase
         .from("orders")
         .select(
-          "id, code, status, fulfilment, pickup_point_name, delivery_address, buyer_name, phone, subtotal, discount, fee_amount, payout_amount, payout_reference, payout_recorded_at, created_at, order_items(id, name, price, quantity)",
+          "id, code, status, fulfilment, pickup_point_name, delivery_address, buyer_name, phone, subtotal, discount, fee_amount, payout_amount, payout_reference, payout_recorded_at, created_at, rider_name, rider_phone, order_items(id, name, price, quantity)",
         )
         .eq("shop_id", shop.id)
         .in("status", SELLER_VISIBLE)

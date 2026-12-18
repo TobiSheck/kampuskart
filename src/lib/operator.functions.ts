@@ -6,6 +6,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Database, TablesUpdate } from "@/integrations/supabase/types";
 
 import { computePayout } from "./pricing";
+import { autoRider, riderProblem } from "./riders";
 
 const text = (max: number) => z.string().trim().max(max);
 
@@ -27,7 +28,7 @@ export const getOperatorData = createServerFn({ method: "GET" })
       _role: "operator",
     });
     if (isOperator !== true) return null;
-    const [universities, demand, points, students, shops, orders, requests, settings] =
+    const [universities, demand, points, students, shops, orders, requests, settings, riders] =
       await Promise.all([
         supabase
           .from("universities")
@@ -58,7 +59,7 @@ export const getOperatorData = createServerFn({ method: "GET" })
         supabase
           .from("orders")
           .select(
-            "id, code, status, fulfilment, pickup_point_name, delivery_address, buyer_name, phone, subtotal, discount, delivery_fee, total, transfer_reference, payment_note, fee_amount, payout_amount, payout_reference, payout_recorded_at, created_at, shop_id, shops(name), universities(name, campus), order_items(name, price, quantity)",
+            "id, code, status, fulfilment, pickup_point_name, delivery_address, buyer_name, phone, subtotal, discount, delivery_fee, total, transfer_reference, payment_note, fee_amount, payout_amount, payout_reference, payout_recorded_at, created_at, shop_id, university_id, rider_id, rider_name, rider_phone, shops(name), universities(name, campus), order_items(name, price, quantity)",
           )
           .order("created_at", { ascending: false })
           .order("id")
@@ -75,6 +76,12 @@ export const getOperatorData = createServerFn({ method: "GET" })
           .select("bank_name, account_name, account_number, fee_percent, delivery_fee")
           .eq("id", 1)
           .maybeSingle(),
+        supabase
+          .from("riders")
+          .select("id, university_id, name, phone, company, vehicle_note, is_active")
+          .order("name")
+          .order("id")
+          .limit(500),
       ]);
     const waiting = new Map<string, number>(
       ((demand.data ?? []) as { university_id: string; waiting: number }[]).map((d) => [
@@ -88,6 +95,7 @@ export const getOperatorData = createServerFn({ method: "GET" })
         waiting: waiting.get(u.id) ?? 0,
       })),
       pickupPoints: points.data ?? [],
+      riders: riders.data ?? [],
       students: students.data ?? [],
       shops: (shops.data ?? []).map((s) => ({
         ...s,
@@ -228,7 +236,7 @@ export const operatorOrderAction = createServerFn({ method: "POST" })
     await assertOperator(context);
     const { data: order } = await context.supabase
       .from("orders")
-      .select("id, status")
+      .select("id, status, fulfilment, university_id, rider_id")
       .eq("id", data.orderId)
       .maybeSingle();
     if (!order) throw new Error("Order not found");
@@ -246,6 +254,22 @@ export const operatorOrderAction = createServerFn({ method: "POST" })
       if (order.status !== "payment_submitted")
         throw new Error("The buyer hasn't sent transfer details yet");
       update = { status: "paid", payment_verified_at: now, payment_note: null };
+      if (!order.rider_id) {
+        // A campus with a single active rider gets its delivery orders assigned straight away.
+        const { data: riders } = await context.supabase
+          .from("riders")
+          .select("id, university_id, name, phone, is_active")
+          .eq("university_id", order.university_id)
+          .eq("is_active", true);
+        const rider = autoRider(order, riders ?? []);
+        if (rider)
+          update = {
+            ...update,
+            rider_id: rider.id,
+            rider_name: rider.name,
+            rider_phone: rider.phone,
+          };
+      }
     } else if (data.action === "reject_payment") {
       if (order.status !== "payment_submitted") throw new Error("There is no transfer to reject");
       if (!data.note) throw new Error("Add a note so the buyer knows what went wrong");
@@ -359,5 +383,78 @@ export const updateShopRequest = createServerFn({ method: "POST" })
       .update({ status: data.status, operator_note: data.note || null })
       .eq("id", data.id);
     if (error) throw new Error("Could not update the request");
+    return { ok: true };
+  });
+
+export const saveRider = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) =>
+    z
+      .object({
+        id: z.string().uuid().nullable(),
+        universityId: z.string().uuid("Choose the rider's university"),
+        name: text(80).min(2, "Enter the rider's name"),
+        phone: text(20).min(7, "Enter the rider's phone number"),
+        company: text(80),
+        vehicleNote: text(160),
+        isActive: z.boolean(),
+      })
+      .parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    await assertOperator(context);
+    const row = {
+      university_id: data.universityId,
+      name: data.name,
+      phone: data.phone,
+      company: data.company,
+      vehicle_note: data.vehicleNote,
+      is_active: data.isActive,
+    };
+    const { error } = data.id
+      ? await context.supabase.from("riders").update(row).eq("id", data.id)
+      : await context.supabase.from("riders").insert(row);
+    if (error) throw new Error("Could not save the rider");
+    return { ok: true };
+  });
+
+export const removeRider = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    await assertOperator(context);
+    const { error } = await context.supabase.from("riders").delete().eq("id", data.id);
+    if (error) throw new Error("Could not remove the rider");
+    return { ok: true };
+  });
+
+export const assignRider = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) =>
+    z.object({ orderId: z.string().uuid(), riderId: z.string().uuid().nullable() }).parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    await assertOperator(context);
+    const { data: order } = await context.supabase
+      .from("orders")
+      .select("id, status, fulfilment, university_id")
+      .eq("id", data.orderId)
+      .maybeSingle();
+    if (!order) throw new Error("Order not found");
+    let update: TablesUpdate<"orders"> = { rider_id: null, rider_name: null, rider_phone: null };
+    if (data.riderId) {
+      const { data: rider } = await context.supabase
+        .from("riders")
+        .select("id, university_id, name, phone, is_active")
+        .eq("id", data.riderId)
+        .maybeSingle();
+      if (!rider) throw new Error("Rider not found");
+      const problem = riderProblem(order, rider);
+      if (problem) throw new Error(problem);
+      update = { rider_id: rider.id, rider_name: rider.name, rider_phone: rider.phone };
+    }
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("orders").update(update).eq("id", order.id);
+    if (error) throw new Error("Could not assign the rider");
     return { ok: true };
   });
