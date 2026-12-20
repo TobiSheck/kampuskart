@@ -7,7 +7,9 @@ import {
   Check,
   CircleDollarSign,
   ClipboardList,
+  Copy,
   MapPin,
+  MessageSquareText,
   Plus,
   Settings,
   ShieldCheck,
@@ -18,6 +20,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { useState, type FormEvent, type ReactNode } from "react";
+import { toast } from "sonner";
 import { Field, selectClass, StatusPill, when } from "@/components/form";
 import {
   Empty,
@@ -34,6 +37,7 @@ import { useAction } from "@/hooks/use-action";
 import { useMe } from "@/hooks/use-me";
 import {
   assignRider,
+  draftStudentReply,
   getOperatorData,
   operatorOrderAction,
   recordPayout,
@@ -47,6 +51,7 @@ import {
   saveUniversity,
   updateShopRequest,
 } from "@/lib/operator.functions";
+import { COMMON_QUESTIONS } from "@/lib/assistant";
 import { naira } from "@/lib/pricing";
 import { campusRiders } from "@/lib/riders";
 import { cn } from "@/lib/utils";
@@ -81,6 +86,7 @@ const sections = [
   { id: "shops", label: "Shops", icon: Store },
   { id: "orders", label: "Orders & payouts", icon: Wallet },
   { id: "requests", label: "Shop for me", icon: ClipboardList },
+  { id: "replies", label: "Replies", icon: MessageSquareText },
   { id: "settings", label: "Settings", icon: Settings },
 ] as const;
 type SectionId = (typeof sections)[number]["id"];
@@ -221,6 +227,7 @@ function OperatorPage() {
             {activeSection === "shops" && <ShopsSection data={query.data} />}
             {activeSection === "orders" && <OrdersSection data={query.data} />}
             {activeSection === "requests" && <RequestsSection data={query.data} />}
+            {activeSection === "replies" && <RepliesSection data={query.data} />}
             {activeSection === "settings" && <SettingsSection data={query.data} />}
           </div>
         </div>
@@ -1708,6 +1715,113 @@ function SettingsSection({ data }: { data: OperatorData }) {
           </div>
         </div>
       </Panel>
+    </div>
+  );
+}
+
+function RepliesSection({ data }: { data: OperatorData }) {
+  const campuses = data.universities.filter((u) => u.status === "live");
+  const preferred = campuses.find((u) => u.name.includes("Delta State")) ?? campuses[0];
+  const [universityId, setUniversityId] = useState(preferred?.id ?? "");
+  const [question, setQuestion] = useState("");
+  const [result, setResult] = useState<{ reply: string; error: string | null } | null>(null);
+  const draft = useAction(useServerFn(draftStudentReply), { onDone: setResult });
+  const ask = (text: string) => {
+    if (!universityId || text.trim().length < 2) return;
+    setResult(null);
+    draft.mutate({ universityId, question: text });
+  };
+  return (
+    <div className="grid gap-5">
+      <SectionHeading
+        eyebrow="Student questions"
+        title="Reply helper"
+        description="Paste a student's question and get a short reply to copy into WhatsApp. It only uses this campus's products, pickup points and delivery rules."
+      />
+      {campuses.length === 0 ? (
+        <Empty title="Open a campus first" />
+      ) : (
+        <Panel>
+          <form
+            className="grid gap-4"
+            onSubmit={(event: FormEvent) => {
+              event.preventDefault();
+              ask(question);
+            }}
+          >
+            <Field label="Campus">
+              <select
+                className={selectClass}
+                value={universityId}
+                onChange={(event) => setUniversityId(event.target.value)}
+              >
+                {campuses.map((u) => (
+                  <option key={u.id} value={u.id}>
+                    {[u.name, u.campus].filter(Boolean).join(" · ")}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Student's question">
+              <Textarea
+                value={question}
+                onChange={(event) => setQuestion(event.target.value)}
+                maxLength={500}
+                rows={3}
+                placeholder="e.g. Do you deliver to the hostels, and how much?"
+              />
+            </Field>
+            <div className="flex flex-wrap gap-2">
+              {COMMON_QUESTIONS.map((q) => (
+                <button
+                  key={q}
+                  type="button"
+                  disabled={draft.isPending}
+                  onClick={() => {
+                    setQuestion(q);
+                    ask(q);
+                  }}
+                  className="rounded-full border bg-background px-3 py-1.5 text-left text-xs font-medium hover:bg-secondary disabled:opacity-50"
+                >
+                  {q}
+                </button>
+              ))}
+            </div>
+            <div>
+              <Button type="submit" disabled={draft.isPending || question.trim().length < 2}>
+                {draft.isPending ? "Writing…" : result ? "Try again" : "Draft reply"}
+              </Button>
+            </div>
+          </form>
+          {result?.error && (
+            <p role="alert" className="text-sm text-destructive">
+              {result.error}
+            </p>
+          )}
+          {result?.reply && (
+            <div className="grid gap-3 rounded-lg border bg-secondary/50 p-4">
+              <p data-testid="draft-reply" className="whitespace-pre-wrap text-sm">
+                {result.reply}
+              </p>
+              <div>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    navigator.clipboard.writeText(result.reply).then(
+                      () => toast.success("Reply copied"),
+                      () => toast.error("Could not copy. Select the text and copy it."),
+                    );
+                  }}
+                >
+                  <Copy /> Copy reply
+                </Button>
+              </div>
+            </div>
+          )}
+        </Panel>
+      )}
     </div>
   );
 }

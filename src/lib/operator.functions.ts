@@ -5,6 +5,8 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Database, TablesUpdate } from "@/integrations/supabase/types";
 
+import { buildCampusFacts } from "./assistant";
+import { draftReply } from "./assistant.server";
 import { computePayout } from "./pricing";
 import { autoRider, riderProblem } from "./riders";
 
@@ -457,4 +459,67 @@ export const assignRider = createServerFn({ method: "POST" })
     const { error } = await supabaseAdmin.from("orders").update(update).eq("id", order.id);
     if (error) throw new Error("Could not assign the rider");
     return { ok: true };
+  });
+
+// Drafts a short WhatsApp reply to a student's question from the campus's own facts.
+export const draftStudentReply = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) =>
+    z
+      .object({
+        universityId: z.string().uuid(),
+        question: z.string().trim().min(2, "Type the student's question first").max(500),
+      })
+      .parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    await assertOperator(context);
+    const { supabase } = context;
+    const [campus, points, products, settings] = await Promise.all([
+      supabase
+        .from("universities")
+        .select("name, campus, city, status")
+        .eq("id", data.universityId)
+        .maybeSingle(),
+      supabase
+        .from("pickup_points")
+        .select("name, details")
+        .eq("university_id", data.universityId)
+        .eq("is_active", true)
+        .order("name")
+        .limit(30),
+      supabase
+        .from("products")
+        .select("name, price, unit_note, stock, shops(name, status)")
+        .eq("university_id", data.universityId)
+        .eq("is_active", true)
+        .eq("is_preview", false)
+        .order("name")
+        .limit(200),
+      supabase
+        .from("marketplace_settings")
+        .select("bank_name, account_number, delivery_fee")
+        .eq("id", 1)
+        .maybeSingle(),
+    ]);
+    if (campus.error || points.error || products.error || settings.error) {
+      throw new Error("Could not load the campus details");
+    }
+    if (!campus.data) throw new Error("Choose a campus first");
+    const facts = buildCampusFacts({
+      campus: campus.data,
+      pickupPoints: points.data,
+      products: products.data
+        .flatMap((p) => {
+          const shop = Array.isArray(p.shops) ? p.shops[0] : p.shops;
+          if (!shop || shop.status !== "approved") return [];
+          return [
+            { name: p.name, price: p.price, unitNote: p.unit_note, stock: p.stock, shop: shop.name },
+          ];
+        })
+        .slice(0, 60),
+      deliveryFee: settings.data?.delivery_fee ?? 0,
+      checkoutOpen: Boolean(settings.data?.bank_name && settings.data.account_number),
+    });
+    return draftReply(facts, data.question);
   });

@@ -55,6 +55,15 @@ The shop-facing screens are partly built (see below). Nothing has been tried in 
   `src/components/form.tsx`, `src/components/product-card.tsx`, `src/lib/session.functions.ts`.
 - `public/manifest.webmanifest` (no service worker).
 
+## Built on 20 Dec 2026
+
+- Reply helper: operator "Replies" tab drafts a short WhatsApp reply to a student's question from the
+  campus's products, pickup points and delivery rules. `src/lib/assistant.ts` (facts, tested),
+  `src/lib/assistant.server.ts` (AI Gateway, `openai/gpt-6.1-sol`), `draftStudentReply` in
+  `operator.functions.ts`. Types in `src/generated/ai-gateway` are generated, never hand-edited.
+- Delivery: student pays ₦500 (settings), rider is paid ₦1,000, KAMPUS KART covers the difference
+  for the first 20 pilot orders.
+
 ## To do, in this order
 
 1. **Browser check** of everything listed under "Built on 17 Dec" (nothing was opened in a browser).
