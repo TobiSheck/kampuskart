@@ -172,7 +172,7 @@ function AccountPage() {
         title="My account"
         intro="Manage your details, student status and the things you want to buy."
       />
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-4">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 surface p-4">
         <div className="flex min-w-0 items-center gap-3">
           <span className="grid size-11 shrink-0 place-items-center rounded-full bg-secondary">
             <UserRound className="size-5 text-primary" />
@@ -196,7 +196,7 @@ function AccountPage() {
             <h2 className="text-xl font-bold">Personal details</h2>
           </div>
           <form
-            className="grid gap-4 rounded-xl border bg-card p-4 sm:p-5"
+            className="grid gap-4 surface p-4 sm:p-5"
             onSubmit={(event) => {
               event.preventDefault();
               save.mutate({
@@ -254,7 +254,7 @@ function AccountPage() {
             <ShieldCheck className="size-5 text-primary" />
             <h2 className="text-xl font-bold">Student verification</h2>
           </div>
-          <div className="rounded-xl border bg-card p-4 sm:p-5">
+          <div className="surface p-4 sm:p-5">
             {alreadyVerified ? (
               <div className="flex items-start gap-3">
                 <BadgeCheck className="mt-0.5 size-6 shrink-0 text-success" />
@@ -398,7 +398,7 @@ function AccountPage() {
               {saved.data.map((product) => (
                 <li
                   key={product.id}
-                  className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-3 rounded-xl border bg-card p-3"
+                  className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-3 surface p-3"
                 >
                   <Link
                     to="/product/$id"
@@ -471,7 +471,7 @@ function AccountPage() {
             </ul>
           )}
           {universities.data && (
-            <div className="rounded-xl border bg-card p-4">
+            <div className="surface p-4">
               <p className="mb-2 text-sm font-semibold">Want KAMPUS KART on another campus?</p>
               <p className="mb-3 text-sm text-muted-foreground">
                 Join a waitlist to help us understand where students want us to open next.
@@ -528,7 +528,7 @@ function AccountPage() {
           ) : (
             <ul className="grid gap-3">
               {requests.data.map((request) => (
-                <li key={request.id} className="grid gap-3 rounded-xl border bg-card p-4">
+                <li key={request.id} className="grid gap-3 surface p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <StatusPill tone={statusTone(request.status)}>
                       {statusLabel(request.status)}
@@ -567,7 +567,7 @@ function AccountPage() {
           )}
         </section>
         {/* SELLER ACCOUNT */}
-        <section className="grid gap-3 rounded-xl border bg-card p-4 sm:p-5">
+        <section className="grid gap-3 surface p-4 sm:p-5">
           <div className="flex items-center gap-2">
             <Package className="size-5 text-primary" />
             <h2 className="text-xl font-bold">Selling on KAMPUS KART</h2>

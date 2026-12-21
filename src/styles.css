@@ -30,8 +30,11 @@
  */
 
 @theme inline {
+  /* One pairing: DM Sans carries the interface, Fraunces only dresses h1/h2 and .font-serif. */
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Space Grotesk", "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Fraunces", ui-serif, Georgia, serif;
+  --color-primary-glow: var(--primary-glow);
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
   --color-ink: var(--ink);
@@ -79,7 +82,7 @@
 }
 
 :root {
-  --radius: 0.375rem;
+  --radius: 0.875rem;
   --background: oklch(0.98 0.012 80);
   --foreground: oklch(0.22 0.025 45);
   --card: oklch(1 0.004 80);
@@ -96,9 +99,22 @@
   --accent-foreground: oklch(0.27 0.045 44);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.99 0.004 80);
-  --border: oklch(0.87 0.026 78);
+  --border: oklch(0.9 0.02 78);
   --input: oklch(0.87 0.026 78);
   --ring: oklch(0.59 0.22 27);
+  --primary-glow: oklch(0.72 0.18 35);
+  /* Liquid glass: translucent fills, a bright top edge and a soft drop shadow. */
+  --glass-fill: linear-gradient(
+    135deg,
+    color-mix(in oklab, var(--card) 78%, transparent),
+    color-mix(in oklab, var(--card) 52%, transparent)
+  );
+  --glass-edge: oklch(1 0 0 / 0.6);
+  --glass-shadow: inset 0 1px 0 oklch(1 0 0 / 0.7), 0 18px 40px -24px oklch(0.2 0.02 35 / 0.45);
+  --glass-dark-fill: linear-gradient(135deg, oklch(1 0 0 / 0.16), oklch(1 0 0 / 0.06));
+  --glass-dark-edge: oklch(1 0 0 / 0.2);
+  --glass-dark-shadow: inset 0 1px 0 oklch(1 0 0 / 0.25), 0 24px 48px -24px oklch(0 0 0 / 0.6);
+  --shadow-soft: inset 0 1px 0 oklch(1 0 0 / 0.8), 0 16px 36px -28px oklch(0.2 0.02 35 / 0.35);
   --success: oklch(0.5 0.118 165);
   --success-soft: oklch(0.95 0.052 163);
   --ink: oklch(0.2 0.02 35);
@@ -129,10 +145,117 @@
     font-family: var(--font-sans);
   }
 
+  /* Ambient light behind every page: two static gradients, no blur filter, so it costs nothing. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(
+        60rem 36rem at 110% -10%,
+        color-mix(in oklab, var(--accent) 55%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(
+        48rem 32rem at -20% 45%,
+        color-mix(in oklab, var(--primary) 9%, transparent),
+        transparent 70%
+      );
+  }
+
   h1,
-  h2,
+  h2 {
+    font-family: var(--font-serif);
+    font-optical-sizing: auto;
+    letter-spacing: -0.02em;
+  }
+
   h3 {
     font-family: var(--font-display);
+  }
+}
+
+@utility font-serif {
+  font-family: var(--font-serif);
+  font-optical-sizing: auto;
+}
+
+/* Frosted surface over page content: header, bottom bar, floating panels. Use sparingly. */
+@utility glass {
+  background: var(--glass-fill);
+  backdrop-filter: blur(20px) saturate(1.6);
+  border: 1px solid var(--glass-edge);
+  box-shadow: var(--glass-shadow);
+}
+
+/* Frosted surface over dark areas and photos. */
+@utility glass-dark {
+  background: var(--glass-dark-fill);
+  backdrop-filter: blur(18px) saturate(1.5);
+  border: 1px solid var(--glass-dark-edge);
+  box-shadow: var(--glass-dark-shadow);
+}
+
+/* The standard card: no blur, so long lists stay smooth on phones. */
+@utility surface {
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-card);
+  box-shadow: var(--shadow-soft);
+}
+
+@utility hero-glow {
+  background:
+    radial-gradient(
+      34rem 26rem at 85% 10%,
+      color-mix(in oklab, var(--primary) 42%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      30rem 24rem at -10% 90%,
+      color-mix(in oklab, var(--accent) 22%, transparent),
+      transparent 70%
+    );
+}
+
+/* The one motion moment: the headline writes itself, then its underline is drawn. */
+@keyframes write-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.12em);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes draw-line {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@utility write-char {
+  display: inline-block;
+  white-space: pre;
+  opacity: 0;
+  animation: write-in 0.22s ease-out forwards;
+  @media (prefers-reduced-motion: reduce) {
+    opacity: 1;
+    animation: none;
+  }
+}
+
+@utility write-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw-line 0.7s ease-out forwards;
+  @media (prefers-reduced-motion: reduce) {
+    stroke-dashoffset: 0;
+    animation: none;
   }
 }
 

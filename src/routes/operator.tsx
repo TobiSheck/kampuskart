@@ -125,7 +125,7 @@ function SectionHeading({
 }
 function Panel({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <section className={cn("grid gap-4 rounded-xl border bg-card p-4 sm:p-5", className)}>
+    <section className={cn("grid gap-4 surface p-4 sm:p-5", className)}>
       {children}
     </section>
   );
@@ -140,7 +140,7 @@ function Metric({
   detail?: string;
 }) {
   return (
-    <div className="rounded-xl border bg-card p-4">
+    <div className="surface p-4">
       <p className="text-xs font-medium text-muted-foreground">{label}</p>
       <p className="mt-2 font-display text-2xl font-bold tabular-nums">{value}</p>
       {detail && <p className="mt-1 text-xs text-muted-foreground">{detail}</p>}
@@ -883,7 +883,7 @@ function StudentsSection({ data }: { data: OperatorData }) {
           </div>
         )}
       </Panel>
-      <details className="rounded-xl border bg-card">
+      <details className="surface">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 font-semibold">
           Previously reviewed
           <span className="text-sm font-normal text-muted-foreground">{reviewed.length}</span>
@@ -1000,7 +1000,7 @@ function ShopsSection({ data }: { data: OperatorData }) {
           </div>
         )}
       </Panel>
-      <details className="rounded-xl border bg-card">
+      <details className="surface">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 font-semibold">
           Other shops
           <span className="text-sm font-normal text-muted-foreground">{other.length}</span>
@@ -1174,7 +1174,7 @@ function OrdersSection({ data }: { data: OperatorData }) {
           </div>
         )}
       </Panel>
-      <details className="rounded-xl border bg-card">
+      <details className="surface">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 font-semibold">
           Other recent orders
           <span className="text-sm font-normal text-muted-foreground">{other.length}</span>
@@ -1197,7 +1197,7 @@ function OrdersSection({ data }: { data: OperatorData }) {
           )}
         </div>
       </details>
-      <details className="rounded-xl border bg-card">
+      <details className="surface">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 font-semibold">
           Payout history
           <span className="text-sm font-normal text-muted-foreground">
@@ -1520,7 +1520,7 @@ function RequestsSection({ data }: { data: OperatorData }) {
           </div>
         )}
       </Panel>
-      <details className="rounded-xl border bg-card">
+      <details className="surface">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 font-semibold">
           Closed requests
           <span className="text-sm font-normal text-muted-foreground">{closed.length}</span>

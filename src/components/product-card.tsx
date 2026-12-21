@@ -9,6 +9,7 @@ import { useAction } from "@/hooks/use-action";
 import { useMe } from "@/hooks/use-me";
 import { toggleSaved } from "@/lib/account.functions";
 import type { Product } from "@/lib/catalog.functions";
+import { categoryImage } from "@/lib/category-images";
 import { categoryOf, naira } from "@/lib/pricing";
 import { useCart } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -81,14 +82,21 @@ export function ProductImage({
   className?: string;
   eager?: boolean;
 }) {
-  return src ? (
+  // A product without its own photo borrows its category's photo, softened so it reads as a stand-in.
+  const fallback = src ? null : categoryImage(category);
+  const shown = src ?? fallback;
+  return shown ? (
     <img
-      src={src}
+      src={shown}
       alt={alt}
       width={600}
       height={450}
       loading={eager ? "eager" : "lazy"}
-      className={cn("aspect-4/3 w-full bg-secondary object-cover", className)}
+      className={cn(
+        "aspect-4/3 w-full bg-secondary object-cover",
+        fallback && "opacity-80 saturate-75",
+        className,
+      )}
     />
   ) : (
     <div
@@ -106,15 +114,15 @@ export function ProductCard({ product }: { product: Product }) {
   const saved = save.isSaved(product.id);
   const soldOut = !product.isPreview && product.stock < 1;
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-xl border bg-card">
+    <article className="surface group relative flex flex-col overflow-hidden">
       <Link to="/product/$id" params={{ id: product.id }} className="block">
         <ProductImage src={product.imageUrl} alt={product.name} category={product.category} />
       </Link>
       <span
         className={cn(
-          "absolute left-2 top-2 rounded-full px-2 py-0.5 text-[0.65rem] font-bold uppercase tracking-wide",
+          "absolute left-2.5 top-2.5 rounded-full px-2.5 py-1 text-[0.65rem] font-semibold uppercase tracking-wide",
           product.isPreview
-            ? "bg-ink/80 text-ink-foreground"
+            ? "bg-ink/75 text-ink-foreground"
             : "bg-success text-primary-foreground",
         )}
       >
@@ -125,11 +133,11 @@ export function ProductCard({ product }: { product: Product }) {
         aria-label={saved ? `Remove ${product.name} from saved` : `Save ${product.name}`}
         aria-pressed={saved}
         onClick={() => save.toggle(product.id)}
-        className="absolute right-2 top-2 grid size-9 place-items-center rounded-full bg-card/95 shadow-sm"
+        className="absolute right-2.5 top-2.5 grid size-10 place-items-center rounded-full bg-card/90 shadow-sm"
       >
         <Heart className={cn("size-4", saved && "fill-primary text-primary")} />
       </button>
-      <div className="flex flex-1 flex-col gap-1.5 p-3">
+      <div className="flex flex-1 flex-col gap-1.5 p-3.5 md:p-4">
         <p className="flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
           <span className="truncate">{product.vendor}</span>
           {product.studentSeller && (
@@ -148,7 +156,7 @@ export function ProductCard({ product }: { product: Product }) {
         </Link>
         <p className="line-clamp-1 text-xs text-muted-foreground">{product.unitNote}</p>
         <Stars rating={product.rating} count={product.reviewCount} />
-        <div className="mt-auto grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 pt-2">
+        <div className="mt-auto grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 pt-3">
           <p className="truncate font-display text-lg font-bold">{naira(product.price)}</p>
           <Button
             size="sm"

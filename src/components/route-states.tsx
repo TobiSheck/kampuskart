@@ -6,7 +6,11 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 export function Page({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn("mx-auto w-full max-w-6xl px-4 py-8", className)}>{children}</div>;
+  return (
+    <div className={cn("mx-auto w-full max-w-6xl px-5 py-10 md:px-6 md:py-16", className)}>
+      {children}
+    </div>
+  );
 }
 
 export function PageTitle({
@@ -19,17 +23,17 @@ export function PageTitle({
   intro?: string;
 }) {
   return (
-    <header className="mb-6">
+    <header className="mb-8 md:mb-12">
       {eyebrow && <p className="eyebrow">{eyebrow}</p>}
-      <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
-      {intro && <p className="mt-2 max-w-2xl text-muted-foreground">{intro}</p>}
+      <h1 className="mt-2 text-4xl font-medium leading-tight md:text-5xl">{title}</h1>
+      {intro && <p className="mt-3 max-w-2xl text-base/7 text-muted-foreground">{intro}</p>}
     </header>
   );
 }
 
 export function Empty({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <div className="rounded-xl border border-dashed bg-card px-6 py-10 text-center">
+    <div className="rounded-3xl border border-dashed bg-card/60 px-6 py-14 text-center">
       <p className="font-display text-lg font-semibold">{title}</p>
       {children && (
         <div className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">{children}</div>
@@ -63,7 +67,7 @@ export function LoadFailed({ onRetry }: { onRetry: () => void }) {
 export function SignInPrompt({ title, children }: { title: string; children: ReactNode }) {
   const actions = useAuthActions();
   return (
-    <div className="mx-auto max-w-md rounded-xl border bg-card p-6 text-center">
+    <div className="surface mx-auto max-w-md p-8 text-center">
       <p className="font-display text-xl font-semibold">{title}</p>
       <p className="mt-2 text-sm text-muted-foreground">{children}</p>
       <div className="mt-5 grid gap-2 sm:grid-cols-2">

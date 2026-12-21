@@ -1,13 +1,23 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { BadgeCheck, MapPin, PackageCheck, Search, Snowflake, Store, X } from "lucide-react";
+import {
+  ArrowRight,
+  BadgeCheck,
+  MapPin,
+  PackageCheck,
+  Search,
+  Snowflake,
+  Store,
+  X,
+} from "lucide-react";
 import { z } from "zod";
 
-import brand from "@/assets/kampus-kart-brand.webp.asset.json";
+import heroBag from "@/assets/hero-bag.webp.asset.json";
 import { CampusPicker, campusLabel, useCampus } from "@/components/campus-picker";
 import { ProductCard } from "@/components/product-card";
 import { Empty, RouteError, RouteNotFound } from "@/components/route-states";
 import { Button } from "@/components/ui/button";
+import { CATEGORY_IMAGES } from "@/lib/category-images";
 import { CATEGORIES, categoryOf } from "@/lib/pricing";
 import { catalogQuery } from "@/lib/queries";
 import { cn } from "@/lib/utils";
@@ -52,6 +62,26 @@ const STEPS = [
   },
 ];
 
+// The page's one motion moment: each letter fades in after the one before it.
+function Written({ text, start }: { text: string; start: number }) {
+  return (
+    <span aria-hidden>
+      {Array.from(text).map((ch, i) => (
+        <span
+          // The text never changes, so the position is a stable key.
+          key={i}
+          className="write-char"
+          style={{ animationDelay: `${300 + (start + i) * 55}ms` }}
+        >
+          {ch}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+const TAGLINE = ["Your campus.", "Your cart."] as const;
+
 function Index() {
   const { q, category } = Route.useSearch();
   const { queryClient } = Route.useRouteContext();
@@ -77,55 +107,98 @@ function Index() {
 
   return (
     <>
-      <section className="bg-ink text-ink-foreground">
-        <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-10 md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] md:py-16">
+      <section className="relative isolate overflow-hidden bg-ink text-ink-foreground">
+        <div aria-hidden className="hero-glow absolute inset-0 -z-10" />
+        <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-16 pt-12 md:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] md:gap-16 md:px-6 md:py-24">
           <div>
-            <p className="eyebrow">Your campus. Your cart.</p>
-            <h1 className="mt-3 text-4xl font-bold leading-[1.05] tracking-tight md:text-6xl">
-              Campus shopping, made easier.
+            <p className="glass-dark inline-flex max-w-full items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-medium">
+              <MapPin className="size-3.5 shrink-0 text-primary-glow" />
+              <span className="truncate">
+                {campus ? `Shopping at ${campusLabel(campus)}` : "Choose your campus to start"}
+              </span>
+            </p>
+            <h1
+              aria-label={TAGLINE.join(" ")}
+              className="mt-7 text-[3.4rem] font-medium leading-[0.98] md:text-[5.25rem]"
+            >
+              <span className="block">
+                <Written text={TAGLINE[0]} start={0} />
+              </span>
+              <span className="relative block w-fit pb-3 italic text-primary-glow">
+                <Written text={TAGLINE[1]} start={TAGLINE[0].length} />
+                <svg
+                  aria-hidden
+                  viewBox="0 0 300 14"
+                  preserveAspectRatio="none"
+                  className="absolute inset-x-0 bottom-0 h-3 w-full text-primary"
+                >
+                  <path
+                    d="M3 9 C 60 2, 120 12, 180 6 S 270 3, 297 8"
+                    pathLength={1}
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={3}
+                    strokeLinecap="round"
+                    className="write-line"
+                    style={{ animationDelay: "1650ms" }}
+                  />
+                </svg>
+              </span>
             </h1>
-            <p className="mt-4 max-w-md text-base opacity-80 md:text-lg">
+            <p className="mt-7 max-w-md text-base/7 opacity-75 md:text-lg/8">
               Groceries, hot meals and everyday essentials from approved shops on your own campus.
               Pick up between lectures or get it delivered to your hostel.
             </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Button asChild size="lg">
-                <a href="#products">Shop campus picks</a>
+            <div className="mt-9 flex flex-wrap gap-3">
+              <Button asChild size="lg" className="h-12 rounded-full px-6">
+                <a href="#products">
+                  Shop campus picks <ArrowRight />
+                </a>
               </Button>
               <Button
                 asChild
                 size="lg"
                 variant="outline"
-                className="border-ink-foreground/40 bg-transparent text-ink-foreground hover:bg-ink-foreground/10 hover:text-ink-foreground"
+                className="glass-dark h-12 rounded-full px-6 text-ink-foreground hover:text-ink-foreground"
               >
                 <Link to="/shop-for-me">Shop for me</Link>
               </Button>
             </div>
-            <p className="mt-6 flex items-center gap-2 text-sm opacity-80">
-              <MapPin className="size-4 shrink-0 text-primary" />
-              {campus ? (
-                <span>Shopping at {campusLabel(campus)}</span>
-              ) : (
-                <span>
-                  Type your university in the bar above to see what's live on your campus.
-                </span>
-              )}
-            </p>
           </div>
-          <img
-            src={brand.url}
-            alt="KAMPUS KART – Your Campus. Your Cart."
-            width={768}
-            height={512}
-            fetchPriority="high"
-            className="w-full -rotate-1 rounded-xl shadow-2xl"
-          />
+
+          <div className="relative">
+            <img
+              src={heroBag.url}
+              alt="A paper bag filled with plantain, tomatoes, bread, juice and a bowl of jollof rice"
+              width={960}
+              height={1200}
+              fetchPriority="high"
+              className="aspect-square w-full rounded-3xl object-cover object-bottom md:aspect-4/5"
+            />
+            <div className="glass-dark absolute inset-x-3 bottom-3 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3.5 rounded-2xl p-4 md:inset-x-5 md:bottom-5 md:p-5">
+              <span className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">
+                <Snowflake className="size-5" />
+              </span>
+              <div className="min-w-0">
+                <p className="font-semibold leading-snug">10% off frozen foods for students</p>
+                <p className="mt-0.5 text-sm opacity-80">
+                  1–31 January 2027.{" "}
+                  <Link to="/account" className="font-semibold underline underline-offset-4">
+                    Verify as a student
+                  </Link>
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      <div className="mx-auto max-w-6xl px-4">
-        <section aria-label="Categories" className="-mx-4 mt-6 overflow-x-auto px-4 no-scrollbar">
-          <ul className="flex gap-2 md:grid md:grid-cols-7">
+      <div className="mx-auto max-w-6xl px-5 md:px-6">
+        <section
+          aria-label="Categories"
+          className="-mx-5 mt-10 overflow-x-auto px-5 no-scrollbar md:mx-0 md:mt-16 md:px-0"
+        >
+          <ul className="flex gap-4 md:grid md:grid-cols-7 md:gap-5">
             {CATEGORIES.map((c) => (
               <li key={c.id} className="shrink-0">
                 <Link
@@ -140,41 +213,34 @@ function Index() {
                         : { category: c.id }
                   }
                   hash="products"
-                  className={cn(
-                    "grid w-24 justify-items-center gap-1 rounded-xl border bg-card px-2 py-3 text-center text-xs font-semibold md:w-auto",
-                    category === c.id && "border-primary bg-accent",
-                  )}
+                  aria-current={category === c.id ? "true" : undefined}
+                  className="grid w-22 justify-items-center gap-2.5 text-center text-xs font-medium md:w-auto md:text-sm"
                 >
-                  <span className="text-2xl" aria-hidden>
-                    {c.emoji}
+                  <img
+                    src={CATEGORY_IMAGES[c.id]}
+                    alt=""
+                    width={400}
+                    height={400}
+                    loading="lazy"
+                    className={cn(
+                      "aspect-square w-full rounded-2xl object-cover ring-1 ring-border ring-offset-2 ring-offset-background",
+                      category === c.id && "ring-2 ring-primary",
+                    )}
+                  />
+                  <span className={cn(category === c.id && "font-semibold text-primary")}>
+                    {c.label}
                   </span>
-                  {c.label}
                 </Link>
               </li>
             ))}
           </ul>
         </section>
 
-        <section className="mt-6 grid gap-4 rounded-xl bg-accent p-5 text-accent-foreground sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center">
-          <span className="grid size-12 place-items-center rounded-full bg-card">
-            <Snowflake className="size-6 text-primary" />
-          </span>
-          <div>
-            <h2 className="text-xl font-bold">10% student discount on frozen foods</h2>
-            <p className="text-sm opacity-80">
-              For verified students, 1–31 January 2027. The discount is taken off at checkout.
-            </p>
-          </div>
-          <Button asChild variant="secondary" className="bg-card">
-            <Link to="/account">Verify as a student</Link>
-          </Button>
-        </section>
-
-        <section id="products" className="scroll-mt-32 pt-10">
+        <section id="products" className="scroll-mt-36 pt-14 md:pt-24">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <p className="eyebrow">{campus ? campusLabel(campus) : "Preview"}</p>
-              <h2 className="text-2xl font-bold tracking-tight">
+              <h2 className="mt-2 text-3xl font-medium md:text-4xl">
                 {category ? (categoryOf(category)?.label ?? "Products") : "Campus picks"}
                 {q ? ` for “${q}”` : ""}
               </h2>
@@ -189,8 +255,8 @@ function Index() {
           </div>
 
           {!campus && (
-            <div className="mt-4 grid gap-3 rounded-xl border bg-card p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] sm:items-center">
-              <p className="text-sm text-muted-foreground">
+            <div className="surface mt-6 grid gap-4 p-5 sm:grid-cols-[minmax(0,1fr)_minmax(0,20rem)] sm:items-center">
+              <p className="text-sm/6 text-muted-foreground">
                 <span className="font-semibold text-foreground">Choose your campus</span> to see
                 live products you can order. Until then you're looking at previews.
               </p>
@@ -199,7 +265,7 @@ function Index() {
           )}
 
           {products.length === 0 ? (
-            <div className="mt-4">
+            <div className="mt-6">
               <Empty title={filtered ? "Nothing matches that yet" : "No products here yet"}>
                 <p>
                   {filtered
@@ -214,7 +280,7 @@ function Index() {
           ) : (
             <>
               {live.length > 0 && (
-                <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
+                <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6 lg:grid-cols-4">
                   {live.map((p) => (
                     <ProductCard key={p.id} product={p} />
                   ))}
@@ -223,13 +289,13 @@ function Index() {
               {preview.length > 0 && (
                 <>
                   {campus && (
-                    <p className="mt-8 text-sm text-muted-foreground">
+                    <p className="mt-10 text-sm text-muted-foreground">
                       {live.length === 0
                         ? "No shop has published products on this campus yet. These previews show what's coming:"
                         : "Previews of what's coming next:"}
                     </p>
                   )}
-                  <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
+                  <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6 lg:grid-cols-4">
                     {preview.map((p) => (
                       <ProductCard key={p.id} product={p} />
                     ))}
@@ -240,28 +306,30 @@ function Index() {
           )}
         </section>
 
-        <section className="mt-12 grid gap-6 rounded-xl bg-primary p-6 text-primary-foreground md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:p-10">
+        <section className="relative isolate mt-20 grid gap-8 overflow-hidden rounded-3xl bg-primary p-8 text-primary-foreground md:mt-28 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:p-14">
           <div>
             <p className="text-xs font-bold uppercase tracking-wider opacity-80">Shop for me</p>
-            <h2 className="mt-1 text-3xl font-bold tracking-tight">
-              Send the list. We'll find the rest.
+            <h2 className="mt-3 text-4xl font-medium leading-[1.05] md:text-5xl">
+              Send the list. <span className="italic">We'll find the rest.</span>
             </h2>
-            <p className="mt-2 max-w-xl opacity-90">
+            <p className="mt-4 max-w-xl text-base/7 opacity-90">
               Tell us what you need and the brands you prefer. We shop it for you and bring it to
               your campus.
             </p>
           </div>
-          <Button asChild size="lg" variant="secondary">
-            <Link to="/shop-for-me">Send my list</Link>
+          <Button asChild size="lg" variant="secondary" className="h-12 rounded-full px-6">
+            <Link to="/shop-for-me">
+              Send my list <ArrowRight />
+            </Link>
           </Button>
         </section>
 
-        <section className="mt-12">
+        <section className="mt-20 md:mt-28">
           <p className="eyebrow">Trusted sellers</p>
-          <h2 className="text-2xl font-bold tracking-tight">Meet the campus shops</h2>
+          <h2 className="mt-2 text-3xl font-medium md:text-4xl">Meet the campus shops</h2>
           {data.shops.length === 0 ? (
-            <div className="mt-4 grid gap-3 rounded-xl border bg-card p-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
-              <p className="text-sm text-muted-foreground">
+            <div className="surface mt-6 grid gap-4 p-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+              <p className="text-sm/6 text-muted-foreground">
                 {campus
                   ? "No shop is open on this campus yet. Be the first: every seller is checked and approved before selling."
                   : "Choose your campus to see its shops. Every seller is checked and approved before selling."}
@@ -273,9 +341,9 @@ function Index() {
               </Button>
             </div>
           ) : (
-            <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="mt-6 grid gap-4 sm:grid-cols-2 md:gap-6 lg:grid-cols-3">
               {data.shops.map((s) => (
-                <li key={s.id} className="rounded-xl border bg-card p-4">
+                <li key={s.id} className="surface p-5">
                   <p className="flex items-center gap-1.5 font-display font-semibold">
                     <Store className="size-4 shrink-0 text-primary" />
                     <span className="truncate">{s.name}</span>
@@ -285,7 +353,7 @@ function Index() {
                       </span>
                     )}
                   </p>
-                  <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
+                  <p className="mt-2 line-clamp-2 text-sm/6 text-muted-foreground">
                     {s.description || "Approved campus shop"}
                   </p>
                 </li>
@@ -294,22 +362,22 @@ function Index() {
           )}
         </section>
 
-        <section className="mt-12">
+        <section className="mt-20 md:mt-28">
           <p className="eyebrow">How it works</p>
-          <h2 className="text-2xl font-bold tracking-tight">Three steps to your door</h2>
-          <ol className="mt-4 grid gap-3 md:grid-cols-3">
+          <h2 className="mt-2 text-3xl font-medium md:text-4xl">Three steps to your door</h2>
+          <ol className="mt-6 grid gap-4 md:grid-cols-3 md:gap-6">
             {STEPS.map((s, i) => (
-              <li key={s.title} className="rounded-xl border bg-card p-5">
-                <div className="flex items-center gap-3">
-                  <span className="grid size-10 place-items-center rounded-full bg-secondary">
+              <li key={s.title} className="surface p-6 md:p-8">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="grid size-12 place-items-center rounded-full bg-secondary">
                     <s.icon className="size-5 text-primary" />
                   </span>
-                  <span className="font-display text-sm font-bold text-muted-foreground">
-                    Step {i + 1}
+                  <span className="font-serif text-4xl italic text-muted-foreground/50">
+                    {i + 1}
                   </span>
                 </div>
-                <h3 className="mt-3 text-lg font-semibold">{s.title}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">{s.text}</p>
+                <h3 className="mt-6 text-lg font-semibold">{s.title}</h3>
+                <p className="mt-2 text-sm/6 text-muted-foreground">{s.text}</p>
               </li>
             ))}
           </ol>

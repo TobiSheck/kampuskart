@@ -34,7 +34,7 @@ function SignIn() {
   const actions = useAuthActions("/");
   return (
     <Page className="max-w-md py-16">
-      <div className="rounded-xl border bg-card p-6">
+      <div className="surface p-6">
         <p className="eyebrow">KAMPUS KART</p>
         <h1 className="mt-1 text-2xl font-bold">
           {session ? "You're signed in" : "Sign in to your account"}

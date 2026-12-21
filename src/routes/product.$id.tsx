@@ -140,7 +140,7 @@ function ProductPage() {
         ) : (
           <ul className="mt-4 grid gap-3 md:grid-cols-2">
             {view.reviews.map((r) => (
-              <li key={r.id} className="rounded-xl border bg-card p-4">
+              <li key={r.id} className="surface p-4">
                 <div className="flex items-center justify-between gap-3">
                   <p className="font-semibold">{r.buyerName}</p>
                   <span className="flex" aria-label={`${r.rating} out of 5`}>

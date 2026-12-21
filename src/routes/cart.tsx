@@ -104,7 +104,7 @@ function Cart() {
           {cart.items.map((item) => (
             <li
               key={item.productId}
-              className="grid grid-cols-[5rem_minmax(0,1fr)] gap-3 rounded-xl border bg-card p-3 sm:grid-cols-[5rem_minmax(0,1fr)_auto] sm:items-center"
+              className="grid grid-cols-[5rem_minmax(0,1fr)] gap-3 surface p-3 sm:grid-cols-[5rem_minmax(0,1fr)_auto] sm:items-center"
             >
               <ProductImage
                 src={item.imageUrl}
@@ -164,7 +164,7 @@ function Cart() {
             </SignInPrompt>
           ) : (
             <form
-              className="grid gap-4 rounded-xl border bg-card p-4"
+              className="grid gap-4 surface p-4"
               onSubmit={(e) => {
                 e.preventDefault();
                 order.mutate({

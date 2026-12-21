@@ -121,7 +121,7 @@ function ReviewState({ home, shop }: { home: SellerHome; shop: Shop }) {
   const rejected = shop.status === "rejected";
   return (
     <div className="grid gap-6">
-      <div className="grid gap-2 rounded-xl border bg-card p-5">
+      <div className="grid gap-2 surface p-5">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="font-display text-lg font-semibold">{shop.name}</h2>
           <StatusPill tone={rejected ? "bad" : "wait"}>
@@ -173,7 +173,7 @@ function Application({ home }: { home: SellerHome }) {
   return (
     <form
       key={`${shop?.id ?? "new"}-${live.length}`}
-      className="grid gap-4 rounded-xl border bg-card p-4 sm:p-5"
+      className="grid gap-4 surface p-4 sm:p-5"
       onSubmit={submit}
     >
       <div>
@@ -281,7 +281,7 @@ function Dashboard({ home, shop }: { home: SellerHome; shop: Shop }) {
   const active = home.orders.filter((o) => o.status !== "completed");
   return (
     <div className="grid gap-5">
-      <div className="flex flex-wrap items-center gap-2 rounded-xl border bg-card p-4">
+      <div className="flex flex-wrap items-center gap-2 surface p-4">
         <h2 className="font-display text-lg font-semibold">{shop.name}</h2>
         <StatusPill tone="good">Approved</StatusPill>
         {shop.student_verified && <StatusPill tone="plain">Verified student seller</StatusPill>}
@@ -335,7 +335,7 @@ function Orders({ orders }: { orders: Order[] }) {
         const step = nextStep(order);
         const delivery = order.fulfilment === "delivery";
         return (
-          <li key={order.id} className="grid gap-3 rounded-xl border bg-card p-4">
+          <li key={order.id} className="grid gap-3 surface p-4">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <h3 className="font-semibold">Order {order.code}</h3>
@@ -441,7 +441,7 @@ function Products({ products }: { products: Product[] }) {
             return (
               <li
                 key={product.id}
-                className="grid grid-cols-[5rem_minmax(0,1fr)] gap-3 rounded-xl border bg-card p-3"
+                className="grid grid-cols-[5rem_minmax(0,1fr)] gap-3 surface p-3"
               >
                 <ProductImage
                   src={product.image_url}
@@ -544,7 +544,7 @@ function ProductForm({ product, onClose }: { product: Product | null; onClose: (
   }
 
   return (
-    <form className="grid gap-4 rounded-xl border bg-card p-4 sm:p-5" onSubmit={submit}>
+    <form className="grid gap-4 surface p-4 sm:p-5" onSubmit={submit}>
       <h3 className="font-display text-lg font-semibold">
         {product ? "Edit product" : "Add a product"}
       </h3>
@@ -676,7 +676,7 @@ function Earnings({ home }: { home: SellerHome }) {
     <div className="grid gap-4">
       <div className="grid gap-3 sm:grid-cols-3">
         {cards.map((card) => (
-          <div key={card.label} className="rounded-xl border bg-card p-4">
+          <div key={card.label} className="surface p-4">
             <p className="text-xs font-medium text-muted-foreground">{card.label}</p>
             <p className="mt-2 font-display text-2xl font-bold tabular-nums">{card.value}</p>
           </div>

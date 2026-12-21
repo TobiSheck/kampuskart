@@ -158,7 +158,7 @@ function OrderCard({ order }: { order: Order }) {
   const cancelled = order.status === "cancelled";
   const needsTransfer = order.status === "awaiting_payment" || order.status === "payment_submitted";
   return (
-    <li className="grid gap-4 rounded-xl border bg-card p-4">
+    <li className="grid gap-4 surface p-4">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
         <div className="min-w-0">
           <p className="font-display font-semibold">

@@ -58,14 +58,14 @@ function SearchBox({ className }: { className?: string }) {
   };
   return (
     <form onSubmit={submit} role="search" className={cn("relative min-w-0", className)}>
-      <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+      <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
       <input
         type="search"
         value={value}
         onChange={(e) => setValue(e.target.value)}
         placeholder="Search rice, jollof, soap…"
         aria-label="Search products"
-        className="h-10 w-full rounded-full border border-input bg-card pl-9 pr-4 text-sm outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
+        className="h-11 w-full rounded-full border border-input bg-card/70 pl-10 pr-4 text-sm outline-hidden focus-visible:ring-2 focus-visible:ring-ring"
       />
     </form>
   );
@@ -137,8 +137,8 @@ export function SiteHeader() {
   const cart = useCart();
   const selling = useRouterState({ select: (s) => s.location.pathname.startsWith("/seller") });
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur-sm">
-      <div className="mx-auto grid max-w-6xl grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-4 py-2.5 md:gap-4">
+    <header className="glass sticky top-0 z-40 border-x-0 border-t-0">
+      <div className="mx-auto grid max-w-6xl grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2.5 px-5 py-3 md:gap-4 md:px-6">
         <Logo />
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] items-center gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,15rem)]">
           <SearchBox className="hidden md:block" />
@@ -177,7 +177,7 @@ export function SiteHeader() {
           <AccountMenu />
         </div>
       </div>
-      <div className="px-4 pb-2.5 md:hidden">
+      <div className="px-5 pb-3 md:hidden">
         <SearchBox />
       </div>
     </header>
@@ -196,18 +196,18 @@ export function InstallButton({ className }: { className?: string }) {
 
 export function SiteFooter() {
   return (
-    <footer className="mt-16 border-t bg-ink text-ink-foreground">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 md:grid-cols-4">
+    <footer className="mt-20 bg-ink pb-24 text-ink-foreground md:mt-28 md:pb-0">
+      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:grid-cols-2 md:grid-cols-4 md:px-6 md:py-20">
         <div className="sm:col-span-2">
           <p className="font-display text-xl font-bold">KAMPUS KART</p>
-          <p className="mt-1 text-sm opacity-80">Your campus. Your cart.</p>
+          <p className="mt-2 font-serif text-2xl italic opacity-90">Your campus. Your cart.</p>
           <p className="mt-4 max-w-sm text-sm opacity-70">
             Groceries, meals and essentials from approved shops on your own campus, with pickup
             points and on-campus delivery.
           </p>
           <InstallButton className="mt-4 border-ink-foreground/30 bg-transparent text-ink-foreground hover:bg-ink-foreground/10 hover:text-ink-foreground" />
         </div>
-        <nav aria-label="Shop" className="grid content-start gap-2 text-sm">
+        <nav aria-label="Shop" className="grid content-start gap-3 text-sm">
           <p className="font-semibold">Shop</p>
           <Link to="/" className="opacity-80 hover:opacity-100">
             Campus picks
@@ -219,7 +219,7 @@ export function SiteFooter() {
             My orders
           </Link>
         </nav>
-        <nav aria-label="More" className="grid content-start gap-2 text-sm">
+        <nav aria-label="More" className="grid content-start gap-3 text-sm">
           <p className="font-semibold">More</p>
           <Link to="/seller" className="opacity-80 hover:opacity-100">
             Sell on KAMPUS KART
@@ -249,7 +249,7 @@ export function MobileBar() {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm md:hidden"
+      className="glass fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 grid grid-cols-5 rounded-full px-1.5 md:hidden"
     >
       {items.map(({ to, label, icon: Icon }) => {
         const active = to === "/" ? pathname === "/" : pathname.startsWith(to);
@@ -258,7 +258,7 @@ export function MobileBar() {
             key={to}
             to={to}
             className={cn(
-              "relative grid justify-items-center gap-0.5 py-2 text-[0.68rem] font-medium",
+              "relative grid justify-items-center gap-0.5 py-2.5 text-[0.68rem] font-medium",
               active ? "text-primary" : "text-muted-foreground",
             )}
           >
