@@ -84,6 +84,3 @@ bun run build     # Production bundle validation
 Private & Proprietary. All rights reserved by KAMPUS KART.
 
 
-You can copy this directly into your GitHub repository's `README.md`, or if you'd like any section refined or tailored further, let me know!
-
-
